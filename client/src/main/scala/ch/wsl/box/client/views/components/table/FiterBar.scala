@@ -61,34 +61,34 @@ trait FilterBar extends Logging {
   }
 
 
-  def filterField(filterValue: Property[String], field:JSONField, filterOperator:String,nested:Binding.NestedInterceptor)(mod:Modifier*):Modifier = {
+  def filterField(filterValue: Property[String], field:JSONField, filterOperator:String,nested:Binding.NestedInterceptor)(mod:Modifier*):Seq[Node] = {
 
     filterValue.listen(v => logger.info(s"Filter for ${field.name} changed in: $v"))
 
 
 
-    def filterFieldStd = field.`type` match {
-      case JSONFieldTypes.TIME => DateTimeWidget.Time(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null)).edit(nested)
-      case JSONFieldTypes.DATE => DateTimeWidget.Date(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null),true).edit(nested)
+    def filterFieldStd:Seq[Node] = field.`type` match {
+      case JSONFieldTypes.TIME => DateTimeWidget.Time(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null)).edit(nested).render
+      case JSONFieldTypes.DATE => DateTimeWidget.Date(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null),true).edit(nested).render
       case JSONFieldTypes.DATETIME => ClientConf.filterPrecisionDatetime match{
-        case JSONFieldTypes.DATE => DateTimeWidget.Date(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null),true).edit(nested)
-        case _ => DateTimeWidget.DateTime(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null),true).edit(nested)
+        case JSONFieldTypes.DATE => DateTimeWidget.Date(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null),true).edit(nested).render
+        case _ => DateTimeWidget.DateTime(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null),true).edit(nested).render
       }
       case JSONFieldTypes.DATETIMETZ => ClientConf.filterPrecisionDatetime match{
-        case JSONFieldTypes.DATE => DateTimeWidget.Date(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null),true).edit(nested)
-        case _ => DateTimeWidget.DateTimeTZ(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null),true).edit(nested)
+        case JSONFieldTypes.DATE => DateTimeWidget.Date(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null),true).edit(nested).render
+        case _ => DateTimeWidget.DateTimeTZ(Property(None),JSONField.fullWidth,filterValue.bitransform(_.asJson)(_.string),Property(Json.Null),true).edit(nested).render
       }
       case JSONFieldTypes.NUMBER | JSONFieldTypes.INTEGER if field.widget.contains(WidgetsNames.integerDecimal2) && !Seq(Filter.BETWEEN, Filter.IN, Filter.NOTIN).contains(filterOperator) => {
         if(Try(filterValue.get.toDouble).toOption.isEmpty) filterValue.set("")
         val properyNumber = Property("")
         filterValue.sync(properyNumber)(_.toDoubleOption.map(_ / 100).map(_.toString).getOrElse(""),_.toDoubleOption.map(_ * 100).map(_.toString).getOrElse("") )
-        NumberInput(properyNumber)(mod)
+        NumberInput(properyNumber)(mod).render
       }
       case JSONFieldTypes.NUMBER | JSONFieldTypes.INTEGER if field.lookup.isEmpty && !Seq(Filter.BETWEEN, Filter.IN, Filter.NOTIN).contains(filterOperator) => {
         if(Try(filterValue.get.toDouble).toOption.isEmpty) filterValue.set("")
-        NumberInput(filterValue)(mod)
+        NumberInput(filterValue)(mod).render
       }
-      case _ => TextInput(filterValue)(mod)
+      case _ => TextInput(filterValue)(mod).render
     }
 
     def filterFieldLookup(lookup:JSONFieldLookup) = {
@@ -138,7 +138,9 @@ trait FilterBar extends Logging {
 
       })
       observer.observe(document,MutationObserverInit(childList = true, subtree = true))
-      el
+      div(ClientConf.style.filterFieldWidth)(
+        el
+      ).render
     }
 
     field.lookup match {

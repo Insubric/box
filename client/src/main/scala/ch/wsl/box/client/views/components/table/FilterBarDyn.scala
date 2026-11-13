@@ -4,11 +4,10 @@ import ch.wsl.box.client.services.{ClientConf, Labels}
 import ch.wsl.box.client.styles.Icons
 import ch.wsl.box.client.views.components.{ModalDef, ModalStack}
 import ch.wsl.box.model.shared.{Filter, JSONField, JSONLookups, JSONMetadata, JSONQueryFilter, JSONSort, Sort}
-import org.scalajs.dom.HTMLElement
+import org.scalajs.dom.{Event, HTMLElement, MutationObserver, MutationObserverInit, Node, document}
 import io.udash._
 import io.udash.bindings.modifiers.Binding
 import io.udash.bootstrap.utils.BootstrapStyles
-import org.scalajs.dom.{Event, HTMLElement, MutationObserver, MutationObserverInit, document}
 
 import java.util.UUID
 
@@ -80,24 +79,25 @@ class FilterBarDyn(val filters:Property[Seq[JSONQueryFilter]],sorts:Property[Seq
       modalId,
       headerFactory = None,
       bodyFactory = Some(n => {
+
         div(
-          display.flex,alignItems.center,justifyContent.spaceAround,flexDirection.column,height := 200.px,
-          Select(_filterField,columns.sortBy(_.title).toSeqProperty)(_.title),
           n(produce(_filterField){ f =>
 
             val filterValue: Property[String] = filterProp.bitransform[String](_.value.getOrElse(""))(x => { if(x.isEmpty) filterProp.get.copy(value = None) else filterProp.get.copy(value = Some(x)) })
 
             val operator: Property[String] = filterProp.bitransform(_.operator.getOrElse(""))(value => filterProp.get.copy(operator = Some(value)))
 
-            frag(
+            div(
+              display.flex,alignItems.center,justifyContent.spaceAround,flexDirection.column,height := 200.px,
+              Select(_filterField,columns.sortBy(_.title).toSeqProperty)(_.title),
               filterOptions(f, operator)(ClientConf.style.fullWidth).render,
-              div(ClientConf.style.inputDefaultWidth,n(produceWithNested(operator) { (op, nested) =>
-                div(filterField(filterValue, f, op, nested)(ClientConf.style.fullWidth)).render
-              }))
+              n(produceWithNested(operator) { (op, nested) =>
+                filterField(filterValue, f, op, nested)(ClientConf.style.fullWidth)
+              })
             ).render
           })
-
         ).render
+
       }),
       footerFactory = Some(_ => {
         div(

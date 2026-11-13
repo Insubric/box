@@ -1158,6 +1158,11 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     width(100 %%).important
   )
 
+  override val filterFieldWidth = style(
+    width(100 %%),
+    maxWidth(400 px)
+  )
+
   override val maxFullWidth = style(
     maxWidth(100 %%).important
   )
