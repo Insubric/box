@@ -186,7 +186,6 @@ lazy val clientPackage = project.in(file("./clientPackage")).settings(
     Some(tag)
   },
 
-  publishTo := sonatypeCentralPublishToBundle.value,
 
 ).enablePlugins(
   GitVersioning,
