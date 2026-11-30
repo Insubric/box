@@ -56,8 +56,12 @@ class XLSImport(db:UserDatabase)(implicit ex:ExecutionContext, services:Services
       }
     }
   } match {
-    case Failure(exception) => Future.failed(exception)
-    case Success(value) => value
+    case Failure(exception) => {
+      Future.failed(exception)
+    }
+    case Success(value) => {
+      value
+    }
   }
 
 

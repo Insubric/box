@@ -118,7 +118,7 @@ class RestImpl(httpClient:HttpClient) extends REST with Logging {
   override def importXLS(kind: String, lang: String, entity: String, data: File)(implicit ec:ExecutionContext): Future[Int] = {
     for{
       bytea <- data.arrayBuffer().toFuture
-      count <- httpClient.sendRaw[Int](Routes.apiV1(s"/$kind/$lang/$entity/xlsx/import"),bytea)
+      count <- httpClient.sendRaw[Int](Routes.apiV1(s"/$kind/$lang/$entity/import/xlsx"),bytea)
     } yield count
   }
 

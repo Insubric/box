@@ -15,6 +15,7 @@ import io.circe.parser.parse
 import scribe.Logging
 import ch.wsl.box.jdbc.PostgresProfile.api._
 import ch.wsl.box.rest.io.csv.CSV
+import ch.wsl.box.rest.io.xls.XLS
 import ch.wsl.box.rest.metadata.{EntityMetadataFactory, MetadataFactory}
 import ch.wsl.box.rest.runtime.{Registry, RegistryInstance}
 import ch.wsl.box.services.Services
@@ -34,7 +35,7 @@ case class Form(
                  metadataFactory: MetadataFactory,
                  kind:String,
                  show_list: Boolean = true
-               )(implicit session:BoxSession, val ec: ExecutionContext, val mat:Materializer, val services:Services) extends enablers.CSVDownload with Logging with HasLookup[Json] with Exporters {
+               )(implicit session:BoxSession, val ec: ExecutionContext, val mat:Materializer, val services:Services) extends enablers.CSVDownload with Logging with HasLookup[Json] with Exporters with Importers {
 
     import JSONSupport._
     import Light._
@@ -260,6 +261,7 @@ case class Form(
     } ~
     privateOnly {
       xls ~
+      importRoutes() ~
       csv ~
 //      shp ~
       geoPkg ~
