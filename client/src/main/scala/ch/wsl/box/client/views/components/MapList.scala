@@ -94,11 +94,12 @@ class MapList(_div:Div,nested:Binding.NestedInterceptor,metadata:JSONMetadata,ge
   val infoData = Property(Json.Null)
   //https://openlayers.org/en/latest/examples/tooltip-on-hover.html
   // Add info popup
-  val infoDiv = div(display.none,ClientConf.style.mapPopup,width := 350.px,
+  val infoDiv = div(display.none,ClientConf.style.mapPopup,
     JSONMetadataRenderer(metadata.copy(layout = Layout.fromFields(metadata.table.filterNot(_.`type` == JSONFieldTypes.GEOMETRY))),infoData,Seq(),Property(None),WidgetCallbackActions.noAction,Property(false),false,false).show(NestedInterceptor.Identity)
   ).render
 
-  val mapDiv = div(width := 100.pct, height := 100.pct, onmouseout :+= ((e:Event) => jQ(infoDiv).hide())).render
+
+  val mapDiv = div(width := 100.pct, height := 100.pct).render
 
 
 
@@ -106,7 +107,7 @@ class MapList(_div:Div,nested:Binding.NestedInterceptor,metadata:JSONMetadata,ge
 
 
   val dispatchElements:Property[Seq[JSONID]] = Property(Seq())
-  val dispatchElementsDiv = div(display.none,ClientConf.style.mapPopup,
+  val dispatchElementsDiv = div(display.none,ClientConf.style.mapDispatch,
     ul(
       nested(produce(dispatchElements) { _.map{ id =>
         li(
@@ -146,9 +147,6 @@ class MapList(_div:Div,nested:Binding.NestedInterceptor,metadata:JSONMetadata,ge
 
   map.addOverlay(overlayDispatch)
 
-  val overlayInfo = new Overlay(overlayMod.Options().setElement(infoDiv))
-
-  map.addOverlay(overlayInfo)
 
   val geolocation = new MapGeolocation(map)
 
@@ -231,6 +229,22 @@ class MapList(_div:Div,nested:Binding.NestedInterceptor,metadata:JSONMetadata,ge
     map.addLayer(hoverLayer.asInstanceOf[layerBaseMod.default[StringDictionary[Any]]])
 
 
+
+    infoData.listen{
+      case Json.Null => {
+        jQ(infoDiv).hide()
+        MapUtils.stopFlashing()
+      }
+      case data => {
+        val id = JSONID.fromData(data,metadata)
+        val f = vectorSource.getFeatureById(id.map(_.asString).getOrElse("")).asInstanceOf[Feature[_,_]]
+        MapUtils.stopFlashing()
+        MapUtils.flash(f,map,hoverLayer)
+        jQ(infoDiv).show()
+      }
+    }
+
+
     val extentChange = Debounce(250.millis)((_: Unit) => {
       val newExtent = mapActions.calculateExtent(proj.default.crs)
       if(MapUtils.area(Seq(newExtent)) > 0) // avoid setting blank offset when closing the map, in mobile that's relevant
@@ -278,67 +292,53 @@ class MapList(_div:Div,nested:Binding.NestedInterceptor,metadata:JSONMetadata,ge
 
 
 
-    map.asInstanceOf[js.Dynamic].on(olStrings.pointermove, (e: MapBrowserEvent[_]) => {
-      dom.document.getElementsByClassName(StyleConstants.mapHoverClass).foreach(_.classList.remove(StyleConstants.mapHoverClass))
-      for {
-        id <- MapUtils.toJsonId(map,metadata.keys,e)
-      } yield {
-        val el = dom.document.getElementById(ElementId.tableRow(id.asString))
-        if (el != null) {
-          el.classList.add(StyleConstants.mapHoverClass)
-        }
-      }
-    })
-
 
     map.asInstanceOf[js.Dynamic].on("change:size", ((e:Event) => {
       extentChange()
     }))
 
+
+    def resetInfoData(): Unit = {
+      infoData.set(Json.Null)
+    }
+
     map.asInstanceOf[js.Dynamic].on(olStrings.singleclick, (e:MapBrowserEvent[_]) => {
       dispatchElements.set(Seq())
       jQ(dispatchElementsDiv).hide()
-      jQ(infoDiv).hide()
-      val ids = MapUtils.toJsonId(map,metadata.keys,e)
-      if(ids.length == 1) {
-        edit(ids.head.asString)
-      } else if(ids.length > 1) {
-        println("Dispatch " + ids)
-        dispatchElements.set(ids)
-        jQ(dispatchElementsDiv).show()
-        overlayDispatch.setPosition(e.coordinate);
+
+      MapUtils.toJsonIds(map,metadata.keys,e).toList match {
+        case Nil => resetInfoData()
+        case id :: Nil => edit(id.asString)
+        case ids => {
+          resetInfoData()
+          println("Dispatch " + ids)
+          dispatchElements.set(ids)
+          jQ(dispatchElementsDiv).show()
+          overlayDispatch.setPosition(e.coordinate);
+        }
       }
+
     })
 
     val loadData = Debounce[(JSONID,Coordinate)](250.millis)({ case (id,coordinate) => services.rest.get(metadata.kind, metadata.lang, metadata.name, id, false).map { data =>
       infoData.set(data)
-      overlayInfo.setPosition(coordinate);
-      window.setTimeout(() => {
-        jQ(infoDiv).show()
-      },0)
-
     }})
 
-    var infoId:Option[JSONID] = None
 
+
+    //val pointerMove = Debounce[MapBrowserEvent[_]](250.millis){ e =>
     def pointerMove(e:MapBrowserEvent[_]) = {
-      if(dispatchElements.get.isEmpty && window.innerWidth > 650) { // don't show popup's on mobile
-        val ids = MapUtils.toJsonId(map, metadata.keys, e)
-        ids.headOption match {
-          case Some(id) => if (!infoId.contains(id)) {
-            infoData.set(Json.Null)
-            infoId = Some(id)
-            loadData(id,e.coordinate)
-          } else {
-            window.setTimeout(() => {
-              if(JSONID.fromData(infoData.get,metadata) == infoId)
-                jQ(infoDiv).show()
-            },0)
-
+      if (dispatchElements.get.isEmpty && window.innerWidth > 650) { // don't show popup's on mobile
+        MapUtils.toJsonId(map, metadata.keys, e) match {
+          case Some(id) => if (!JSONID.fromData(infoData.get, metadata).contains(id)) {
+            resetInfoData()
+            val f = vectorSource.getFeatureById(id.asString).asInstanceOf[Feature[_, _]]
+            MapUtils.stopFlashing()
+            MapUtils.flash(f, map, hoverLayer)
+            loadData(id, e.coordinate)
+            loadData(id, e.coordinate)
           }
-          case None => {
-            jQ(infoDiv).hide()
-          }
+          case _ => ()
         }
       }
     }
@@ -346,7 +346,8 @@ class MapList(_div:Div,nested:Binding.NestedInterceptor,metadata:JSONMetadata,ge
     map.asInstanceOf[js.Dynamic].on(olStrings.pointermove,x => pointerMove(x))
 
     listeners.addOne(services.messages.sub{
-      case RowHover(row) => {
+      case RowHover(row) if JSONID.fromData(infoData.get,metadata) != row.id  => {
+        resetInfoData()
         val f = vectorSource.getFeatureById(row.id.map(_.asString).getOrElse("")).asInstanceOf[Feature[_,_]]
         if(f != null) {
             MapUtils.flash(f,map,hoverLayer)

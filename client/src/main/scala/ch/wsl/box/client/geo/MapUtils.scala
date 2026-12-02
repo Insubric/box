@@ -131,7 +131,22 @@ object MapUtils extends Logging {
     }
   }
 
-  def toJsonId(map: mod.Map,keys:Seq[String],e: MapBrowserEvent[_]): Seq[JSONID] = {
+  def getFeature(map: mod.Map,e: MapBrowserEvent[_]): Option[BoxFeatureType] = {
+    map.forEachFeatureAtPixel(e.pixel,(x,_,_) => x)
+  }.toOption.map(_.asInstanceOf[BoxFeatureType])
+
+  def toJsonId(map: mod.Map,keys:Seq[String],e: MapBrowserEvent[_]): Option[JSONID] = {
+    val feature = MapUtils.getFeature(map, e)
+
+    import io.circe.generic.auto._
+
+    for {
+      clicked <- feature
+      js <- convertJsToJson(clicked.getProperties().asInstanceOf[js.Any]).toOption
+    } yield JSONID.fromData(js,keys)
+  }
+
+  def toJsonIds(map: mod.Map,keys:Seq[String],e: MapBrowserEvent[_]): Seq[JSONID] = {
     val features = MapUtils.getFeatures(map, e)
 
     import io.circe.generic.auto._
@@ -331,7 +346,7 @@ object MapUtils extends Logging {
       // tell OpenLayers to continue postrender animation
       map.render()
     }
-
+    if(listenerKey != null) ch.wsl.typings.ol.eventsMod.unlistenByKey(listenerKey)
     listenerKey = layer.onInternal("postrender", (event) => animate(event.asInstanceOf[RenderEvent])).asInstanceOf[ch.wsl.typings.ol.eventsMod.EventsKey]
     map.render()
 

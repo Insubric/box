@@ -31,6 +31,7 @@ class StatesToViewPresenterDef extends ViewFactoryRegistry[RoutingState] {
     case EntityTableState(kind,entity,query,public) => EntityTableViewPresenter(Routes(kind,entity,public))
     case EntityFormState(kind,entity,write,id,public,layout,_,_) => newFormViewPresenter
     case FormPageState(kind,entity,write,public,layout,_,_) => newFormViewPresenter
+    case PublicFormState(kind,entity,write,id,layout,_,_) => newFormViewPresenter
     //case MasterChildState(_,master,child) => MasterChildViewPresenter(master,child)
     case DataState(_,_) => DataViewPresenter
     case DataListState(_,_) => DataListViewPresenter

@@ -99,6 +99,7 @@ trait BoxStyle {
   val popupEntiresList: StyleA
   val popupEntiresItem: StyleA
   val fullWidth: StyleA
+  val filterFieldWidth: StyleA
   val maxFullWidth: StyleA
   val filterTableSelect: StyleA
   val imageThumb: StyleA
@@ -112,6 +113,7 @@ trait BoxStyle {
   val adminCreateForm:StyleA
   val adminFormEditAction:StyleA
   val mapPopup:StyleA
+  val mapDispatch:StyleA
   val mapSearch:StyleA
   val mapFullscreen:StyleA
   val mapLayerSelect:StyleA

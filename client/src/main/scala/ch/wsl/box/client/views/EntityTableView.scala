@@ -622,7 +622,7 @@ case class EntityTablePresenter(model:ModelProperty[EntityTableModel], onSelect:
       el.files.headOption match {
         case Some(file) => services.rest.importXLS(kind,lang,modelName,file).map{ i =>
           Notification.add(Labels(s"Imported $i rows"))
-          reloadRows(model.get.pages)
+          reloadRows(Seq(model.get.pages,1).max) // avoid negative offset when table is empty
         }
         case None => Notification.add(Labels("No files found"))
       }
@@ -641,8 +641,9 @@ case class EntityTablePresenter(model:ModelProperty[EntityTableModel], onSelect:
     if(model.subProp(_.extentFilter).get)
       model.subProp(_.extent).set(None)
     model.subProp(_.search).set("")
-
     model.subProp(_.fieldFilter).set(Seq())
+
+    reloadRows(1)
 
   }
 

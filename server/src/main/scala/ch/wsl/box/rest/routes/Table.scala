@@ -48,7 +48,7 @@ case class Table[T <: ch.wsl.box.jdbc.PostgresProfile.api.Table[M] with UpdateTa
                                                                                                   dec:Decoder[M],
                                                                                                   val mat:Materializer,
                                                                                                   up:UserProfile,
-                                                                                                  val ec: ExecutionContext, val services:Services) extends enablers.CSVDownload with Logging with HasLookup[M] {
+                                                                                                  val ec: ExecutionContext, val services:Services) extends enablers.CSVDownload with Logging with HasLookup[M] with Importers {
 
 
   import JSONSupport._
@@ -73,6 +73,7 @@ case class Table[T <: ch.wsl.box.jdbc.PostgresProfile.api.Table[M] with UpdateTa
 
     val dbActions = new DbActions[T,M](table)
     val jsonActions = JSONTableActions[T,M](table)
+    def actions = jsonActions
 
 
 
@@ -81,15 +82,12 @@ case class Table[T <: ch.wsl.box.jdbc.PostgresProfile.api.Table[M] with UpdateTa
     import JSONData._
 
 
-  lazy val jsonMetadata:JSONMetadata = {
+  lazy val metadata:JSONMetadata = {
     val fut = EntityMetadataFactory.of(name, registry)
     Await.result(fut,20.seconds)
   }
 
   def xls:Route = pathPrefix("xlsx") {
-    path("import") {
-      XLS.importXls(jsonMetadata,jsonActions,db)
-    } ~
     get {
       parameters('q) { q =>
         val query = parse(q).right.get.as[JSONQuery].right.get
@@ -98,8 +96,8 @@ case class Table[T <: ch.wsl.box.jdbc.PostgresProfile.api.Table[M] with UpdateTa
         } yield {
           val table = XLSTable(
             title = name,
-            header = jsonMetadata.fields.map(_.name),
-            rows = data.map(row => jsonMetadata.exportFields.map(cell => row.js(cell)))
+            header = metadata.fields.map(_.name),
+            rows = data.map(row => metadata.exportFields.map(cell => row.js(cell)))
           )
           XLS.route(table)
         }
@@ -150,15 +148,15 @@ case class Table[T <: ch.wsl.box.jdbc.PostgresProfile.api.Table[M] with UpdateTa
     }
   }
 
-  def metadata:Route = path("metadata") {
+  def metadataRoute:Route = path("metadata") {
     get {
-      complete{ jsonMetadata }
+      complete{ metadata }
     }
   }
 
   def tabularMetadata:Route = path("tabularMetadata") {
     get {
-      complete{ jsonMetadata }
+      complete{ metadata }
     }
   }
 
@@ -172,7 +170,7 @@ case class Table[T <: ch.wsl.box.jdbc.PostgresProfile.api.Table[M] with UpdateTa
     post {
       entity(as[JSONQuery]) { query =>
         complete {
-          db.run(dbActions.ids(query,jsonMetadata.keys))
+          db.run(dbActions.ids(query,metadata.keys))
           //                EntityActionsRegistry().viewActions(name).map(_.ids(query))
         }
       }
@@ -305,7 +303,7 @@ case class Table[T <: ch.wsl.box.jdbc.PostgresProfile.api.Table[M] with UpdateTa
   def route:Route = pathPrefix(name) {
         pathPrefix("id") {
           path(Segment) { strId =>
-            JSONID.fromMultiString(strId,jsonMetadata) match {
+            JSONID.fromMultiString(strId,metadata) match {
               case ids if ids.nonEmpty =>
                   getById(ids.head) ~
                   update(ids) ~
@@ -314,14 +312,15 @@ case class Table[T <: ch.wsl.box.jdbc.PostgresProfile.api.Table[M] with UpdateTa
             }
         }
       } ~
-      lookup(Future.successful(jsonMetadata)) ~
+      lookup(Future.successful(metadata)) ~
       kind ~
-      metadata ~
+      metadataRoute ~
       tabularMetadata ~
       keys ~
       ids ~
       count ~
       list ~
+      importRoutes() ~
       xls ~
       csv ~
 //      shp ~

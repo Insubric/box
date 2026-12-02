@@ -116,6 +116,26 @@ abstract class FormState(
   def entity = _entity
 }
 
+
+case class PublicFormState(
+                            override val kind:String,
+                            override val entity:String,
+                            override val write:String,
+                            _id:Option[String],
+                            override val layout: String = Layouts.std,
+                            override val popup:Boolean,
+                            override val prefilledData:Option[String]
+                          ) extends FormState(kind, entity, write, _id, true,layout) {
+  override def id = {
+    val t = _id.map(URIUtils.decodeURI)
+    t
+  }
+
+  override def withQueryParams(data:Map[String,String]): RoutingState = this.copy(prefilledData = Some(PrefilledData.toFormState(data)))
+
+
+}
+
 case class EntityFormState(
                             override val kind:String,
                             override val entity:String,

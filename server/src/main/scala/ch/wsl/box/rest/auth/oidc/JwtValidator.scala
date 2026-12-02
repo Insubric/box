@@ -61,7 +61,7 @@ class JwtValidator(jwksUrl: String, issuer: String)(implicit val ec: ExecutionCo
   /**
    * Validates an incoming token using Akka futures and Circe JWT.
    */
-  def validateToken(token: String): Future[Boolean] = {
+  def validateToken(token: String): Future[Option[JwtClaim]] = {
     // Read header unsafely first to extract 'kid' (Key ID)
     JwtCirce.decodeAll(token,JwtOptions.DEFAULT.copy(signature = false)) match {
       case Success((header,claim,_)) if header.keyId.isDefined =>
@@ -78,7 +78,7 @@ class JwtValidator(jwksUrl: String, issuer: String)(implicit val ec: ExecutionCo
 
               JwtCirce.decode(token, publicKey, Seq(JwtAlgorithm.RS256)) match {
                 case Success(claim) if claim.issuer.contains(issuer) =>
-                  Future.successful(true)
+                  Future.successful(Some(claim))
                 case Success(_) =>
                   Future.failed(new Exception("Invalid token issuer"))
                 case Failure(err) =>
