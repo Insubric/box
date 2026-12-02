@@ -99,7 +99,7 @@ class MapList(_div:Div,nested:Binding.NestedInterceptor,metadata:JSONMetadata,ge
   ).render
 
 
-  val mapDiv = div(width := 100.pct, height := 100.pct).render
+  val mapDiv = div(width := 100.pct, height := 100.pct, position.relative).render
 
 
 
@@ -126,9 +126,10 @@ class MapList(_div:Div,nested:Binding.NestedInterceptor,metadata:JSONMetadata,ge
 
 
 
+
   _div.appendChild(mapDiv)
   _div.appendChild(dispatchElementsDiv)
-  _div.appendChild(infoDiv)
+  mapDiv.appendChild(infoDiv)
 
   val map = new mod.Map(MapOptions()
     .setTarget(mapDiv)

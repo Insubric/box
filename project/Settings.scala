@@ -61,7 +61,7 @@ object Settings {
     val flyway = "10.7.1"
 
     //frontend
-    val scalaCss = "1.0.0"
+    val scalaCss = "1.1.1"
 
     //js
     val bootstrap =  "3.4.1-1"
