@@ -641,8 +641,9 @@ case class EntityTablePresenter(model:ModelProperty[EntityTableModel], onSelect:
     if(model.subProp(_.extentFilter).get)
       model.subProp(_.extent).set(None)
     model.subProp(_.search).set("")
-
     model.subProp(_.fieldFilter).set(Seq())
+
+    reloadRows(1)
 
   }
 
