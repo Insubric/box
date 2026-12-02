@@ -48,7 +48,7 @@ case class Table[T <: ch.wsl.box.jdbc.PostgresProfile.api.Table[M] with UpdateTa
                                                                                                   dec:Decoder[M],
                                                                                                   val mat:Materializer,
                                                                                                   up:UserProfile,
-                                                                                                  val ec: ExecutionContext, val services:Services) extends enablers.CSVDownload with Logging with HasLookup[M] {
+                                                                                                  val ec: ExecutionContext, val services:Services) extends enablers.CSVDownload with Logging with HasLookup[M] with Importers {
 
 
   import JSONSupport._

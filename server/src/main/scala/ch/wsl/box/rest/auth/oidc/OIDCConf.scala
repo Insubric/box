@@ -15,7 +15,9 @@ case class OIDCConf(
                      client_id: String,
                      client_secret: Option[String],
                      db_role_claim: Option[String],
-                     app_user_claim: Option[String]
+                     app_user_claim: Option[String],
+                     group_claim: Option[String],
+                     groups_allowed: Option[Seq[String]]
                    ) {
   def toFrontend = OIDCFrontendConf(
     provider_id,

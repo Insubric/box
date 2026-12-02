@@ -5,9 +5,10 @@ import ch.wsl.box.model.shared.oidc.UserInfo
 import ch.wsl.box.rest.utils.Auth
 import ch.wsl.box.services.Services
 import ch.wsl.box.shared.utils.JSONUtils.EnhancedJson
+import io.circe.Decoder
+import pdi.jwt.JwtClaim
 import sttp.client4._
 import sttp.client4.circe.asJson
-import io.circe.generic.auto._
 
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -32,7 +33,7 @@ class AuthFlow(implicit ec:ExecutionContext) {
   val backend = DefaultFutureBackend()
 
 
-  private def currentUserFromUserInfo(provider:OIDCConf,userInfo: UserInfo)(implicit services:Services):Future[CurrentUser] = {
+  private def currentUserFromUserInfo(provider:OIDCConf,userInfo: UserInfo,claim: Option[JwtClaim])(implicit services:Services):Future[CurrentUser] = {
 
     val dbUser = services.config.singleUser match {
       case true => services.connection.user
@@ -43,8 +44,25 @@ class AuthFlow(implicit ec:ExecutionContext) {
     val appUser = provider.app_user_claim.orElse(provider.db_role_claim).flatMap(c => userInfo.claims.getOpt(c))
       .getOrElse(userInfo.preferred_username)
 
-    Auth.rolesOf(dbUser).map{ roles =>
+
+    def user = Auth.rolesOf(dbUser).map{ roles =>
       CurrentUser(DbInfo(dbUser,appUser,roles),userInfo.copy(roles = roles))
+    }
+
+    provider.groups_allowed match {
+      case Some(groups) => {
+        for{
+          group_claim <- provider.group_claim
+          c <- claim
+          claims <- io.circe.parser.parse(c.content).toOption
+          js_groups <- claims.jsOpt(group_claim)
+          user_groups <- js_groups.asArray.map(_.flatMap(_.stringOpt))
+          result <- if(user_groups.intersect(groups).nonEmpty) Some(user) else None
+        } yield result
+      }.getOrElse{
+        Future.successful(CurrentUser(DbInfo("guest","guest",Seq()),userInfo))
+      }
+      case None => user
     }
 
   }
@@ -79,6 +97,12 @@ class AuthFlow(implicit ec:ExecutionContext) {
         provider.client_secret.map(s => Map("client_secret" -> s)).getOrElse(Map()) ++
         code_verifier.map(c => Map("code_verifier" -> c)).getOrElse(Map())
 
+
+      import io.circe.generic.semiauto._
+      implicit val openIdDecoder: Decoder[OpenIDToken] = deriveDecoder
+
+
+
       val r = basicRequest
         .post(uri"${provider.token_url}")
         .body(b)
@@ -91,14 +115,14 @@ class AuthFlow(implicit ec:ExecutionContext) {
         }
     }
 
-    def validate(token: Response[Either[_, OpenIDToken]]): Future[Boolean] = {
+    def validate(token: Response[Either[_, OpenIDToken]]): Future[Option[JwtClaim]] = {
       (token.body,provider.jwks,provider.issuer) match {
         case (Right(value),Some(jwks),Some(issuer)) => new JwtValidator(jwks,issuer).validateToken(value.access_token)
-        case _ => Future.successful(true)
+        case _ => Future.successful(None)
       }
     }
 
-    def userInfo(token:OpenIDToken) = {
+    def userInfo(token:OpenIDToken): Future[Response[Either[ResponseException[String], UserInfo]]] = {
       import UserInfo._
       basicRequest
         .get(uri"${provider.user_info_url}")
@@ -109,14 +133,14 @@ class AuthFlow(implicit ec:ExecutionContext) {
 
     for{
       token <- authToken
-      _ <- validate(token)
+      claim <- validate(token)
       info <- token.body match {
         case Left(value) => Future.successful(Left(value))
         case Right(value) => userInfo(value).map(_.body)
       }
       cu <- info match {
         case Left(value) => Future.successful(Left(value))
-        case Right(value) => currentUserFromUserInfo(provider,value).map(x => Right(x))
+        case Right(value) => currentUserFromUserInfo(provider,value,claim).map(x => Right(x))
       }
     } yield cu
 
