@@ -1417,12 +1417,29 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
   )
 
   val mapPopup = style(
+    fontSize(80 %%),
+    position.absolute,
+    top(10 px),
+    left.`0`,
+    width := "calc(100% - 140px)",
+    maxWidth(500 px),
     backgroundColor.white,
-    borderStyle.solid,
-    borderWidth(1 px),
-    borderColor(conf.colors.main),
+    marginLeft(50 px),
+    marginRight(80 px),
+    padding(10 px),
+    boxShadow := "0px 2px 3px #999",
+    noMobile,
+    unsafeChild("label")(
+      margin.`0`,
+      width(150 px)
+    )
+  )
+
+  val mapDispatch = style(
+    fontSize(80 %%),
     padding.vertical(5 px),
     padding.horizontal(10 px),
+    backgroundColor.white,
     marginLeft(5 px),
     marginTop(5 px),
     unsafeChild("ul") (
@@ -1435,8 +1452,9 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
       &.hover(
         color.white,
         backgroundColor(conf.colors.main)
-      )
-    )
+      ),
+    ),
+    boxShadow := "0px 2px 3px #999"
   )
 
   val mapSearch = style(
