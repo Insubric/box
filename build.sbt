@@ -186,7 +186,7 @@ lazy val clientPackage = project.in(file("./clientPackage")).settings(
   buildInfoKeys := Seq[BuildInfoKey](version,name),
   buildInfoPackage := "boxClientAppInfo",
   buildInfoObject := "BoxClientAppInfo",
-
+  publishTo := sonatypeCentralPublishToBundle.value,
   git.gitTagToVersionNumber := { tag:String =>
     Some(tag)
   },
