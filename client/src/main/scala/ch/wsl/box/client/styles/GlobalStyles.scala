@@ -1416,7 +1416,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     ),
   )
 
-  val mapPopup = style(
+  def mapPopup = style(
     fontSize(80 %%),
     position.absolute,
     top(10 px),
@@ -1432,7 +1432,9 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     unsafeChild("label")(
       margin.`0`,
       width(150 px)
-    )
+    ),
+    zIndex(10),
+
   )
 
   val mapDispatch = style(

@@ -112,7 +112,7 @@ trait BoxStyle {
   val showFooterActionOnMobile:StyleA
   val adminCreateForm:StyleA
   val adminFormEditAction:StyleA
-  val mapPopup:StyleA
+  def mapPopup:StyleA
   val mapDispatch:StyleA
   val mapSearch:StyleA
   val mapFullscreen:StyleA

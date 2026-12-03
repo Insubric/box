@@ -24,7 +24,7 @@ case class DataResultTable(headers:Seq[String], headerType:Seq[String],rows:Seq[
 
   lazy val colMap:Map[String,Seq[Json]] = headers.map(h => h -> col(h)).toMap
 
-  def json = {
+  def json:Json = {
     toMap.asJson
   }
 }
