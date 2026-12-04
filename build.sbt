@@ -192,7 +192,9 @@ lazy val clientPackage = project.in(file("./clientPackage")).settings(
   },
 
 
-).enablePlugins(
+)
+  .settings(publishSettings)
+  .enablePlugins(
   GitVersioning,
   BuildInfoPlugin
 )
