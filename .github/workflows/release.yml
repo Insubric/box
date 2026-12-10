@@ -65,6 +65,5 @@ jobs:
       - name: Publish to sonatype
         run: |
           sbt -J-Xmx4G -J-XX:MaxMetaspaceSize=1G  -J-Xss10m  publishAll
-          sbt -J-Xmx4G -J-XX:MaxMetaspaceSize=1G  -J-Xss10m  sonatypeCentralRelease
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
