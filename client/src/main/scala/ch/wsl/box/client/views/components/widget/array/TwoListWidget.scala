@@ -42,6 +42,11 @@ object TwoListWidget extends ComponentWidgetFactory {
 
   override def name: String = WidgetsNames.twoList
 
+  private def asString(json:Json) = json.as[Seq[Json]].getOrElse(Seq()).map(_.string).mkString(", ")
+
+  override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex: ExecutionContext): Future[Json] = Future.successful{
+    asString(json).asJson
+  }
 
   override def create(params: WidgetParams): Widget = TwoListWidgetImpl(params)
 
@@ -58,14 +63,6 @@ object TwoListWidget extends ComponentWidgetFactory {
     override def array: Boolean = true
 
     override def field: JSONField = params.field
-
-
-    private def asString(json:Json) = json.as[Seq[Json]].getOrElse(Seq()).map(_.string).mkString(", ")
-
-    override def toUserReadableData(json: Json)(implicit ex: ExecutionContext): Future[Json] = Future.successful{
-      asString(json).asJson
-    }
-
 
 
 

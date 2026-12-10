@@ -15,9 +15,9 @@ class FilterEveryField(val filters:Property[Seq[JSONQueryFilter]], val lookups:R
   import scalacss.ScalatagsCss._
   import scalatags.JsDom.all._
 
-  def render(columns:Seq[JSONField],metadata:JSONMetadata,nested:Binding.NestedInterceptor):HTMLElement = tr(
+  def render(columns:ReadableProperty[Seq[JSONField]],metadata:JSONMetadata,nested:Binding.NestedInterceptor):HTMLElement = tr(
     td(ClientConf.style.smallCells, colspan := 2)(Labels.entity.filters),
-    columns.filterNot(_.`type` == JSONFieldTypes.GEOMETRY).map { _field =>
+    columns.get.filterNot(_.`type` == JSONFieldTypes.GEOMETRY).map { _field =>
 
       val  (filterValue,operator) = filterPropsField(_field)
 

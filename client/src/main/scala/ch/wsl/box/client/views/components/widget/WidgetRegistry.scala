@@ -11,7 +11,7 @@ import ch.wsl.box.client.views.components.widget.labels.{HtmlWidget, LinkedFormW
 import ch.wsl.box.client.views.components.widget.lookup.{ButtonSelectFactory, MultipleLookupWidget, PopupSelectWidget, SelectWidgetFactory}
 import ch.wsl.box.client.views.components.widget.range.IntRangeWidget
 import ch.wsl.box.client.views.components.widget.utility.{DropdownLangWidget, LangWidget, UUIDWidget}
-import ch.wsl.box.model.shared.WidgetsNames
+import ch.wsl.box.model.shared.{JSONField, WidgetsNames}
 import scribe.Logging
 
 object WidgetRegistry extends Logging {
@@ -107,6 +107,11 @@ object WidgetRegistry extends Logging {
       logger.warn(s"Widget: $widgetName not registred, using default")
       InputWidgetFactory.Input
     }
+  }
+
+  def forField(field:JSONField) = field.widget match {
+    case Some(value) => forName(value)
+    case None => forType(field.`type`)
   }
 
   @deprecated

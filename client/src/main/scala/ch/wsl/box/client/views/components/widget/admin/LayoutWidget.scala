@@ -4,7 +4,7 @@ import ch.wsl.box.client.services.{BrowserConsole, ClientConf}
 import ch.wsl.box.client.styles.BootstrapCol
 import ch.wsl.box.client.styles.constants.StyleConstants.Colors
 import ch.wsl.box.client.views.components.widget.{ComponentWidgetFactory, Widget, WidgetParams}
-import ch.wsl.box.model.shared.{DistributedLayout, JSONField, JSONFieldTypes, JSONQuery, Layout, LayoutBlock, StackedLayout, WidgetsNames}
+import ch.wsl.box.model.shared.{DistributedLayout, JSONField, JSONFieldTypes, JSONLookup, JSONQuery, Layout, LayoutBlock, StackedLayout, WidgetsNames}
 import io.udash.bindings.modifiers.Binding
 import scalatags.JsDom
 import io.circe._
@@ -40,6 +40,7 @@ object LayoutWidget extends ComponentWidgetFactory {
 
   override def name: String = WidgetsNames.adminLayoutWidget
 
+  override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex: ExecutionContext): Future[Json] = Future.successful(Json.fromString("Form layout"))
 
   override def create(params: WidgetParams): Widget = LayoutWidgetImpl(params)
 
@@ -48,7 +49,7 @@ object LayoutWidget extends ComponentWidgetFactory {
 
     override def field: JSONField = params.field
 
-    override def toUserReadableData(json: Json)(implicit ex: ExecutionContext): Future[Json] = Future.successful(Json.fromString("Form layout"))
+
 
 
     override protected def show(nested:Binding.NestedInterceptor): JsDom.all.Modifier = div("Not available for read-only")

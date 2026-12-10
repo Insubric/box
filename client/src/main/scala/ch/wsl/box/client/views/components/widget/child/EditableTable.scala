@@ -7,7 +7,7 @@ import ch.wsl.box.client.styles.fonts.BoxFont
 import ch.wsl.box.client.styles.utils.ColorUtils
 import ch.wsl.box.client.styles.{BootstrapCol, Icons, StyleConf}
 import ch.wsl.box.client.utils.{MustacheUtils, TestHooks}
-import ch.wsl.box.client.views.components.widget.{HasData, Widget, WidgetParams, WidgetRegistry, WidgetUtils}
+import ch.wsl.box.client.views.components.widget.{ComponentWidgetFactory, HasData, Widget, WidgetParams, WidgetRegistry, WidgetUtils}
 import ch.wsl.box.model.shared.Internationalization._
 import ch.wsl.box.model.shared.{CSVTable, Child, JSONField, JSONMetadata, Layout, PDFTable, WidgetsNames, XLSTable}
 import ch.wsl.box.shared.utils.JSONUtils.EnhancedJson
@@ -198,7 +198,7 @@ object EditableTable extends ChildRendererFactory {
         }
     }
 
-    def colContentWidget(childWidget:ChildRow, field:JSONField, metadata:JSONMetadata):(WidgetParams,Widget) = {
+    def colContentWidget(childWidget:ChildRow, field:JSONField, metadata:JSONMetadata):(WidgetParams,Widget,ComponentWidgetFactory) = {
       val widgetFactory = field.widget.map(WidgetRegistry.forName).getOrElse(WidgetRegistry.forType(field.`type`))
       val params = WidgetParams(
         id = childWidget.rowId.transform(_.map(_.asString)),
@@ -214,10 +214,10 @@ object EditableTable extends ChildRendererFactory {
 
       val w = widgetFactory.create(params)
       w.load()
-      (params,w)
+      (params,w,widgetFactory)
     }
 
-    var widgets:ListBuffer[ListBuffer[Widget]] = ListBuffer()
+    var widgets:ListBuffer[ListBuffer[(ComponentWidgetFactory,Widget)]] = ListBuffer()
 
     def currentTable(metadata:JSONMetadata):(String,Seq[String],Seq[Seq[Json]]) = {
       val f = fields(metadata) //.filter(f => checkCondition(f).get)
@@ -231,7 +231,7 @@ object EditableTable extends ChildRendererFactory {
       (
         tit,
         f.map(colHeader).map(_.get),
-        widgets.map(_.map(_.json().get).toSeq).toSeq
+        widgets.map(_.map(_._2.json().get).toSeq).toSeq
       )
     }
 
@@ -246,8 +246,8 @@ object EditableTable extends ChildRendererFactory {
       val data = rows.map(_.map(_.string).toJSArray).toJSArray.asInstanceOf[js.Array[RowInput]]
 
       Future.sequence(rows.zip(widgets).map{ case (cells,cellsWidget) =>
-        Future.sequence(cells.zip(cellsWidget).map{ case (js,widget) =>
-          widget.toUserReadableData(js).map(_.string)
+        Future.sequence(cells.zip(cellsWidget).map{ case (js,(widgetFactory,widget)) =>
+          widgetFactory.toUserReadableData(js,widget.field,widget.fetchLookups()).map(_.string)
         }).map(_.toJSArray)
       }).map(_.toJSArray.asInstanceOf[js.Array[RowInput]]).foreach{ data =>
         ch.wsl.typings.jspdfAutotable.mod.default(doc,UserOptions()
@@ -286,8 +286,8 @@ object EditableTable extends ChildRendererFactory {
         ).asJson)
       }.toJSArray).toJSArray.asInstanceOf[js.Array[js.Array[Any]]]
       Future.sequence(rows.zip(widgets).map{ case (cells,cellsWidget) =>
-        Future.sequence(cells.zip(cellsWidget).map{ case (js,widget) =>
-          widget.toUserReadableData(js).map(io.circe.scalajs.convertJsonToJs)
+        Future.sequence(cells.zip(cellsWidget).map{ case (js,(widgetFactory,widget)) =>
+          widgetFactory.toUserReadableData(js,widget.field,widget.fetchLookups()).map(io.circe.scalajs.convertJsonToJs)
         }).map(_.toJSArray)
       }).map(_.toJSArray.asInstanceOf[js.Array[js.Array[Any]]]).foreach{ data =>
         val worksheet = ch.wsl.typings.xlsxJsStyle.mod.utils.aoa_to_sheet(head ++ data)
@@ -487,7 +487,7 @@ object EditableTable extends ChildRendererFactory {
 
                 tbody(
                   nested(repeatWithNested(entity) { (row, nested) =>
-                    val rowWidgets = ListBuffer[Widget]()
+                    val rowWidgets = ListBuffer[(ComponentWidgetFactory,Widget)]()
                     widgets.addOne(rowWidgets)
                     val (childWidget, rowIdx) = getWidget(row.get)
 
@@ -514,8 +514,8 @@ object EditableTable extends ChildRendererFactory {
                         }
 
                         if(rowIdx % span == 0) {
-                          val (params, widget) = colContentWidget(childWidget, field, m)
-                          rowWidgets.addOne(widget)
+                          val (params, widget,widgetFactory) = colContentWidget(childWidget, field, m)
+                          rowWidgets.addOne((widgetFactory,widget))
 
 
                           showIfCondition(field, nested) {
@@ -530,8 +530,8 @@ object EditableTable extends ChildRendererFactory {
                         } else {
                           val offset = rowIdx % span
                           val (mainChildWidget, _) = getWidget(entity.get(rowIdx - offset))
-                          val (_, widget) = colContentWidget(childWidget, field, m)
-                          val (_, mainWidget) = colContentWidget(mainChildWidget, field, m)
+                          val (_, widget, _) = colContentWidget(childWidget, field, m)
+                          val (_, mainWidget, _) = colContentWidget(mainChildWidget, field, m)
                           (widget,mainWidget) match {
                             case (w:HasData,mw:HasData) => w.data.sync(mw.data)(x => x,x=>x)
                             case _ => ()

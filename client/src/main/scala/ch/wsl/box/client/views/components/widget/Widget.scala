@@ -42,13 +42,7 @@ trait Widget extends Logging {
 
   protected def loadWidget():Unit = ()
 
-  /**
-   * Used to provide the user the human-readable representation of the data, mainly used for lookups
-   * @param json data as stored in the database
-   * @param ex
-   * @return user readable data
-   */
-  def toUserReadableData(json:Json)(implicit ex:ExecutionContext):Future[Json] = Future.successful(json)
+
 
 
   /** check if the current property is valid */
@@ -173,8 +167,7 @@ trait Widget extends Logging {
 
   def subForm = false
 
-
-
+  def fetchLookups(force:Boolean = false)(implicit ec: ExecutionContext):Future[Seq[JSONLookup]] = Future.successful(Seq())
 
 }
 
@@ -299,6 +292,14 @@ object WidgetParams{
 trait ComponentWidgetFactory{
 
   def name:String
+
+  /**
+   * Used to provide the user the human-readable representation of the data, mainly used for lookups
+   * @param json data as stored in the database
+   * @param ex
+   * @return user readable data
+   */
+  def toUserReadableData(json:Json, field:JSONField, lookup: Future[Seq[JSONLookup]] = Future.successful(Seq()))(implicit ex:ExecutionContext):Future[Json] = Future.successful(json)
 
   def create(params:WidgetParams):Widget
 }

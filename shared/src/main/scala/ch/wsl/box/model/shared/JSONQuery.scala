@@ -107,8 +107,7 @@ case class JSONQueryFilter(
     }
   )
 
-  def asString(column_name:String):String = s"${column_name} ${operator.getOrElse("=")} ${fieldValue.map("ref:" + _).orElse(value).getOrElse("")}"
-  def asString:String = asString(column)
+  def asString:String = s"${column} ${operator.getOrElse("=")} ${fieldValue.map("ref:" + _).orElse(value).getOrElse("")}"
 }
 
 object JSONQueryFilter{

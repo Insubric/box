@@ -3,7 +3,7 @@ package ch.wsl.box.client.views.components.widget.admin
 import ch.wsl.box.client.services.{BrowserConsole, ClientConf}
 import ch.wsl.box.client.styles.Icons
 import ch.wsl.box.client.views.components.widget.{ComponentWidgetFactory, Widget, WidgetParams}
-import ch.wsl.box.model.shared.{AndCondition, Condition, ConditionFieldRef, ConditionValue, ConditionalField, EmptyCondition, EntityKind, Filter, JSONField, JSONID, JSONMetadata, JSONQuery, JSONQueryFilter, JSONQueryPaging, JSONSort, NotCondition, OrCondition, Sort, WidgetsNames}
+import ch.wsl.box.model.shared.{AndCondition, Condition, ConditionFieldRef, ConditionValue, ConditionalField, EmptyCondition, EntityKind, Filter, JSONField, JSONID, JSONLookup, JSONMetadata, JSONQuery, JSONQueryFilter, JSONQueryPaging, JSONSort, NotCondition, OrCondition, Sort, WidgetsNames}
 import ch.wsl.box.shared.utils.JSONUtils.EnhancedJson
 import io.circe.Json
 import io.circe.syntax.EncoderOps
@@ -27,6 +27,15 @@ object AdminConditionWidget extends ComponentWidgetFactory {
 
   override def name: String = WidgetsNames.adminConditionBuilder
 
+  /**
+   * Used to provide the user the human-readable representation of the data, mainly used for lookups
+   *
+   * @param json data as stored in the database
+   * @param ex
+   * @return user readable data
+   */
+
+  override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex: ExecutionContext): Future[Json] = Future.successful(json.as[Condition].map(_.asString).getOrElse("").asJson)
 
   override def create(params: WidgetParams): Widget = AdminConditionWidgetImpl(params)
 
@@ -35,14 +44,7 @@ object AdminConditionWidget extends ComponentWidgetFactory {
     override def field: JSONField = params.field
 
 
-    /**
-     * Used to provide the user the human-readable representation of the data, mainly used for lookups
-     *
-     * @param json data as stored in the database
-     * @param ex
-     * @return user readable data
-     */
-    override def toUserReadableData(json: Json)(implicit ex: ExecutionContext): Future[Json] = Future.successful(json.as[Condition].map(_.asString).getOrElse("").asJson)
+
 
     override protected def show(nested: Binding.NestedInterceptor): JsDom.all.Modifier = edit(nested)
 

@@ -10,7 +10,7 @@ import org.scalajs.dom._
 import ch.wsl.box.client.services.{BrowserConsole, ClientConf, Labels}
 import ch.wsl.box.client.styles.{Icons, StyleConf}
 import ch.wsl.box.client.styles.Icons.Icon
-import ch.wsl.box.model.shared.{GeoJson, JSONField, JSONMetadata, SharedLabels, WidgetsNames}
+import ch.wsl.box.model.shared.{GeoJson, JSONField, JSONLookup, JSONMetadata, SharedLabels, WidgetsNames}
 import ch.wsl.box.client.vendors.{DrawHole, DrawHoleOptions}
 import ch.wsl.box.client.views.components.ui.Autocomplete
 import ch.wsl.box.client.views.components.widget.{ComponentWidgetFactory, HasData, Widget, WidgetCallbackActions, WidgetParams, WidgetUtils}
@@ -331,9 +331,7 @@ class OlMapWidget(val id: ReadableProperty[Option[String]], val field: JSONField
   }
 
 
-  override def toUserReadableData(json: Json)(implicit ex:ExecutionContext): Future[Json] = Future.successful {
-    data.get.as[GeoJson.Geometry].toOption.map(g => MapUtils.geomToString(g,options.precision,options.formatters)).map(x => Json.fromString(x)).getOrElse(Json.Null)
-  }
+
 
 
   def requiredCheckField = TextInput(
@@ -366,6 +364,11 @@ class OlMapWidget(val id: ReadableProperty[Option[String]], val field: JSONField
 
 object OlMapWidget extends ComponentWidgetFactory with Logging {
   override def name: String = WidgetsNames.map
+
+  override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex:ExecutionContext): Future[Json] = Future.successful {
+    val options: MapParams = MapWidgetUtils.options(field)
+    json.as[GeoJson.Geometry].toOption.map(g => MapUtils.geomToString(g,options.precision,options.formatters)).map(x => Json.fromString(x)).getOrElse(Json.Null)
+  }
 
   override def create(params: WidgetParams): Widget = {
     new OlMapWidget(params.id,params.field,params.prop,params.allData,params.actions)

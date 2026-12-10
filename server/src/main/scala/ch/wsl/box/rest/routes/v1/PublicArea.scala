@@ -104,6 +104,7 @@ class PublicArea(implicit ec:ExecutionContext, mat:Materializer, system:ActorSys
           val result = entityKind match {
             case EntityKind.ENTITY.kind => publicEntities.map{ _.find(_.entity == entity).map(x => IsPublic(x.insert,x.update, true)) }
             case EntityKind.FORM.kind => FormMetadataFactory.hasGuestAccess(entity).map{_.map{ case (_,public_list) => IsPublic(true,true,public_list)}}
+            case _ => Future.successful(None)
           }
           complete(result.map(_.asJson))
 
