@@ -2,7 +2,7 @@ package ch.wsl.box.client.views.components
 
 import ch.wsl.box.client.geo.{BoxMapConstants, BoxMapProjections, BoxOlMap, MapActions, MapGeolocation, MapParams, MapStyle, MapUtils}
 import ch.wsl.box.client.services.Messages.{RowHover, RowOut}
-import ch.wsl.box.client.services.{BrowserConsole, ClientConf}
+import ch.wsl.box.client.services.{BrowserConsole, ClientConf, UI}
 import ch.wsl.box.client.styles.Icons
 import ch.wsl.box.client.styles.constants.StyleConstants
 import ch.wsl.box.client.utils.{Debounce, ElementId}
@@ -174,8 +174,9 @@ class MapList(_div:Div,nested:Binding.NestedInterceptor,metadata:JSONMetadata,ge
       )
     ).render
 
-
-  controlDiv.append(geolocation.control)
+  if(UI.enableGPSOnMapList) {
+    controlDiv.append(geolocation.control)
+  }
   controlDiv.append(extentFilterControl)
   controlDiv.append(zoomToFeaturesControl)
 

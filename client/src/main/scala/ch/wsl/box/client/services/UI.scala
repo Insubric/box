@@ -45,5 +45,7 @@ object UI {
 
   }
 
+  def enableGPSOnMapList: Boolean = ui.lift("enableGPSOnMapList").contains("true")
+
 
 }
