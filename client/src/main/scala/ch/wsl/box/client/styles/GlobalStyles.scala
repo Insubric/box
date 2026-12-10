@@ -1869,6 +1869,16 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   )
 
+  override val filterDynBarWrapper = style(
+    display.flex,
+    alignItems.baseline,
+  )
+
+  override val filterDynBarButtons = style(
+    noMobile,
+    padding(5 px)
+  )
+
   override val filterBlockTitle = style(
     fontWeight.bold,
     marginLeft(15 px)

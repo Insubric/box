@@ -4,6 +4,7 @@ import ch.wsl.box.client.styles.fonts.BoxFont
 import scalacss.internal.{Env, Renderer}
 import scalacss.internal.mutable.{Register, Settings}
 import scalacss.{StyleA, StyleSheet}
+import scalatags.JsDom
 
 trait BoxStyleFactory {
   def build(settings: Settings):BoxStyle
@@ -167,6 +168,8 @@ trait BoxStyle {
   val error:StyleA
   val iconBig:StyleA
   val filterDynBar:StyleA
+  val filterDynBarWrapper:StyleA
+  val filterDynBarButtons:StyleA
   val filterBlockTitle:StyleA
   val tableTitle:StyleA
   val tableMainActions:StyleA
@@ -174,4 +177,6 @@ trait BoxStyle {
 
 
   def render[Out](implicit r: Renderer[Out], env: Env):Out
+
+
 }

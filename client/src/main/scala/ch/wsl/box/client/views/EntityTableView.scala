@@ -924,7 +924,7 @@ case class EntityTableView(model:ModelProperty[EntityTableModel], presenter:Enti
             headerFactory = Some(nested => {
               frag(
                 tr(
-                  if(!Device.isMobile) {
+                  if(!Device.isMobile && filterStyleAll) {
                     th(ClientConf.style.smallCells, verticalAlign.middle, colspan := 2)(
                       mainActions(metadata, nested)
                     )
@@ -1137,7 +1137,14 @@ case class EntityTableView(model:ModelProperty[EntityTableModel], presenter:Enti
 
       ),
       if(filterStyleDyn) {
-        new FilterBarDyn(model.subProp(_.fieldFilter),model.subProp(_.fieldSort),model.subProp(_.lookups)).render(model.subProp(_.selectedColumns),metadata,nested)
+        div(ClientConf.style.filterDynBarWrapper,
+          div(ClientConf.style.filterDynBarButtons,
+            mainActions(metadata, nested)
+          ),
+          div(flexGrow := 1,
+            new FilterBarDyn(model.subProp(_.fieldFilter),model.subProp(_.fieldSort),model.subProp(_.lookups)).render(model.subProp(_.selectedColumns),metadata,nested)
+          )
+        )
       } else frag(),
     )
   }
