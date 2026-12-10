@@ -70,11 +70,14 @@ case class JSONMetadata(
 
   def geomFields = fields.filter(_.`type` == JSONFieldTypes.GEOMETRY)
 
-  def exportFieldsNoGeom = fields.filterNot(_.`type` == JSONFieldTypes.GEOMETRY)
+  private def nativeFields:Seq[JSONField] = fields
+    .filter(x => JSONFieldTypes.natives.contains(x.`type`))
+    .filterNot(x => x.widget.contains(WidgetsNames.langWidget))
 
-  def nativeFields:Seq[JSONField] = fields
-    .filterNot(_.`type` == JSONFieldTypes.STATIC)
-    .filterNot(_.`type` == JSONFieldTypes.CHILD)
+  def filtrableFields:Seq[JSONField] = nativeFields.filterNot(_.`type` == JSONFieldTypes.GEOMETRY)
+  def exportableFields:Seq[JSONField] = nativeFields.filterNot(_.`type` == JSONFieldTypes.GEOMETRY)
+  def sortableFields:Seq[JSONField] = nativeFields.filterNot(_.`type` == JSONFieldTypes.GEOMETRY)
+  def selectableFields:Seq[JSONField] = nativeFields.filterNot(_.`type` == JSONFieldTypes.GEOMETRY)
 }
 
 object JSONMetadata extends Logging {

@@ -172,7 +172,7 @@ class ExportTableDialog extends Logging {
       h5(marginTop := 15.px,Labels.exports.select_fields),
       div(clear.both),
       div( display.flex, flexWrap.wrap,
-        params.metadata.nativeFields.filterNot(_.`type` == JSONFieldTypes.GEOMETRY).sortBy(_.title).map{ f =>
+        params.metadata.exportableFields.sortBy(_.title).map{ f =>
           val _checked = params.selectedFields.contains(f)
           div(width := 230.px, padding := 10.px, input(`type` := "checkbox", `class` := fieldSelectionClass, value := f.name, checked.attrIf(_checked))," ",f.title)
         }

@@ -1042,7 +1042,7 @@ case class EntityTableView(model:ModelProperty[EntityTableModel], presenter:Enti
         headerFactory = Some(_ => div(Labels.table.column_selection).render),
         bodyFactory = Some { nested =>
           div(
-            metadata.nativeFields.sortBy(_.title).filterNot(_.`type` == JSONFieldTypes.GEOMETRY).map{ c =>
+            metadata.selectableFields.sortBy(_.title).map{ c =>
               div(
                 Checkbox(localModel.bitransform(_.contains(c)){
                   case true => localModel.get ++ Seq(c)
@@ -1137,7 +1137,7 @@ case class EntityTableView(model:ModelProperty[EntityTableModel], presenter:Enti
 
       ),
       if(filterStyleDyn) {
-        new FilterBarDyn(model.subProp(_.fieldFilter),model.subProp(_.fieldSort),model.subProp(_.lookups)).render(metadata.fields,metadata,nested)
+        new FilterBarDyn(model.subProp(_.fieldFilter),model.subProp(_.fieldSort),model.subProp(_.lookups)).render(metadata.filtrableFields,metadata,nested)
       } else frag(),
     )
   }
