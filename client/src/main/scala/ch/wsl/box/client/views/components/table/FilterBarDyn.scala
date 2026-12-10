@@ -38,8 +38,7 @@ class FilterBarDyn(val filters:Property[Seq[JSONQueryFilter]],sorts:Property[Seq
         div(
           display.flex,alignItems.center,justifyContent.spaceAround,flexDirection.column,height := 200.px,
           Select(sortField,columns.sortBy(_.title).toSeqProperty)(_.title),
-          // TODO
-          Select(sortDirection, SeqProperty(Seq(Sort.ASC,Sort.DESC)))(x => x.toUpperCase),
+          Select(sortDirection, SeqProperty(Seq(Sort.ASC,Sort.DESC)))(x => Labels.apply(s"popup.sort.$x")),
         ).render
       }),
       footerFactory = Some(_ => {
