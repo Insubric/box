@@ -52,7 +52,7 @@ object Settings {
 
 
     //json parsers
-    val circe = "0.14.15"
+    val circe = "0.14.17"
 
     //database
     val postgres = "42.7.13"
@@ -151,9 +151,9 @@ object Settings {
 //    "com.openhtmltopdf"        % "openhtmltopdf-pdfbox" % "1.0.9",
     "com.github.librepdf"        % "openpdf" % "3.0.5",
     "com.github.librepdf"        % "openpdf-html" % "3.0.5",
-    "org.jsoup"                % "jsoup"             % "1.23.1",
+    "org.jsoup"                % "jsoup"             % "1.23.2",
     "com.github.spullara.mustache.java" % "compiler" % "0.9.6",
-    "com.fasterxml.jackson.core" % "jackson-databind" % "2.10.3",
+    "com.fasterxml.jackson.core" % "jackson-databind" % "2.23.0",
     "com.norbitltd" %% "spoiwo" % "2.2.1",
     "org.apache.poi" % "poi" % "5.2.5",
     "org.apache.poi" % "poi-ooxml" % "5.2.5",
@@ -184,11 +184,12 @@ object Settings {
     "com.softwaremill.sttp.client4" %% "core" % "4.0.9",
     "com.softwaremill.sttp.client4" %% "circe" % "4.0.9",
     "org.bouncycastle" % "bcpkix-jdk18on" % "1.85",
-    "com.github.jwt-scala" %% "jwt-circe" % "11.0.4",
+    "com.github.jwt-scala" %% "jwt-circe" % "12.0.0",
+    "org.typelevel" %% "jawn-parser" % "1.8.0",
     "com.fasterxml.jackson.core" % "jackson-core" % "2.22.2",
     "com.fasterxml.jackson.core" % "jackson-databind" % "2.22.2",
     "com.google.protobuf" % "protobuf-java" % "3.25.9",
-
+    "com.google.guava" % "guava" % "33.8.0-jre",
 
     //"mil.nga.geopackage" % "geopackage" % "6.6.3"
 
