@@ -6,13 +6,15 @@ import akka.http.scaladsl.server.Route
 import akka.stream.Materializer
 import ch.wsl.box.jdbc.Connection
 import ch.wsl.box.model.boxentities.BoxPublicEntities
-import ch.wsl.box.rest.utils.{Auth, UserProfile}
+import ch.wsl.box.rest.utils.{Auth, JSONSupport, UserProfile}
 import ch.wsl.box.jdbc.PostgresProfile.api._
-import ch.wsl.box.model.shared.EntityKind
+import ch.wsl.box.model.shared.{EntityKind, IsPublic}
 import ch.wsl.box.rest.metadata.FormMetadataFactory
 import ch.wsl.box.rest.routes.{Form, Functions}
 import ch.wsl.box.rest.runtime.Registry
+import ch.wsl.box.rest.utils.JSONSupport.Light
 import ch.wsl.box.services.Services
+import io.circe.syntax.EncoderOps
 
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.{Failure, Success}
@@ -24,6 +26,10 @@ class PublicArea(implicit ec:ExecutionContext, mat:Materializer, system:ActorSys
   import akka.http.scaladsl.server.Directives._
 
   implicit val up = Auth.adminUserProfile
+
+  import io.circe.generic.auto._
+  import JSONSupport._
+  import Light._
 
   def file:Route = pathPrefix("file") {
     pathPrefix(Segment) { entity =>
@@ -89,10 +95,28 @@ class PublicArea(implicit ec:ExecutionContext, mat:Materializer, system:ActorSys
     }
   }
 
+
+  def isPublic:Route = pathPrefix("is-public") {
+    pathPrefix(Segment) { entityKind =>
+      path(Segment) { entity =>
+        get {
+
+          val result = entityKind match {
+            case EntityKind.ENTITY.kind => publicEntities.map{ _.find(_.entity == entity).map(x => IsPublic(x.insert,x.update, true)) }
+            case EntityKind.FORM.kind => FormMetadataFactory.hasGuestAccess(entity).map{_.map{ case (_,public_list) => IsPublic(true,true,public_list)}}
+          }
+          complete(result.map(_.asJson))
+
+        }
+      }
+    }
+  }
+
   val route:Route = pathPrefix("public") {
     form ~
     file ~
     function ~
+    isPublic ~
     pathPrefix("entity") { // keep same path structure than private API
       pathPrefix(Segment) { lang =>
         entityRoute

@@ -2,7 +2,7 @@ package ch.wsl.box.client.views
 
 import ch.wsl.box.client.db.{DB, LocalRecord}
 import ch.wsl.box.client.routes.Routes
-import ch.wsl.box.client.{Context, EntityFormState, EntityTableState, FormState}
+import ch.wsl.box.client.{Context, EntityFormState, EntityTableState, FormState, LoginState, LoginState4params}
 import ch.wsl.box.client.services.{BrowserConsole, ClientConf, Labels, Navigate, Navigation, Navigator, Notification, Record}
 import ch.wsl.box.client.styles.{BootstrapCol, Fade, Icons}
 import ch.wsl.box.client.utils.HTMLFormElementExtension.HTMLFormElementExt
@@ -90,8 +90,27 @@ case class EntityFormPresenter(model:ModelProperty[EntityFormModel]) extends Pre
 
   TestHooks.setData(model.subProp(_.data))
 
+  var currentFormIsPublic:Option[Boolean] = None
+
   var currentState:FormState = null
   override def handleState(state: FormState): Unit = {
+
+    if(state.public && currentFormIsPublic.isEmpty) {
+      services.rest.isPublic(state.kind, state.entity).map {
+        case Some(value) => {
+          currentFormIsPublic = Some(true)
+          _handleState(state)
+        }
+        case None => applicationInstance.goTo(LoginState(""))
+      }
+    } else {
+      _handleState(state)
+    }
+
+  }
+
+
+  def _handleState(state: FormState): Unit = {
 
     currentState = state
 
@@ -106,7 +125,6 @@ case class EntityFormPresenter(model:ModelProperty[EntityFormModel]) extends Pre
     model.subProp(_.name).set(state.entity)
     model.subProp(_.id).set(state.id)
     model.subProp(_.insert).set(state.id.isEmpty)
-
 
     {for{
       metadata <- services.rest.metadata(state.kind, services.clientSession.lang(), state.entity,state.public).map{ m =>
