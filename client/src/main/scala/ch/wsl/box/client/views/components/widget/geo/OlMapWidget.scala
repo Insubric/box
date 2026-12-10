@@ -325,7 +325,7 @@ class OlMapWidget(val id: ReadableProperty[Option[String]], val field: JSONField
 
     div(
       `class`.bindIf(Property(ClientConf.style.mapFullscreen.className.value),fullScreen),
-      label(field.title),
+      WidgetUtils.toLabelShow(field),
       mapDiv
     )
   }
