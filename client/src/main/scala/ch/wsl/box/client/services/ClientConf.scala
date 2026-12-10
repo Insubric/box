@@ -88,12 +88,15 @@ object ClientConf {
   def paddingBlocks:Int = Try(conf("form.padding.blocks").toInt).getOrElse(5)
   def bugsink:Option[String] = conf.get("bugsink")
 
+  def mobileBreakpoint:Int = Try(conf("mobile.breakpoint").toInt).getOrElse(800)
+
   lazy val styleConf = StyleConf(
     colors = Colors(colorMain,colorMainText,colorMainLink,colorLink,colorDanger,colorWarning),
     tableFontSize,
     ChildProperties(childBorderSize, childBorderColor, childPaddingSize, childMarginTopSize, childBackgroundColor),
     requiredFontSize,
-    paddingBlocks
+    paddingBlocks,
+    mobileBreakpoint
   )
 
   //lazy val style = new GlobalStyleFactory.GlobalStyles(styleConf)
