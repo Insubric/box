@@ -47,7 +47,15 @@ object WidgetUtils extends Logging{
 
   def labelAlignment(labelAlign: LabelAlign):Modifier =  if(labelAlign == LabelRight && ClientConf.labelAlign == "right") ClientConf.style.inputRightLabel else frag()
 
-  def toLabel(field:JSONField,labelAlign: LabelAlign, skipRequiredInfo:Boolean=false):Modifier = if(field.title.trim.isEmpty) {
+  def hideLabel(field:JSONField):Boolean = field.params.flatMap(_.js("hideLabel").asBoolean).getOrElse(false)
+
+  def toLabelShow(field:JSONField):Modifier = if(hideLabel(field:JSONField) || field.title.trim.isEmpty ) {
+    Seq[Modifier]()
+  } else {
+    label(field.title)
+  }
+
+  def toLabel(field:JSONField,labelAlign: LabelAlign, skipRequiredInfo:Boolean=false):Modifier = if(hideLabel(field:JSONField) || field.title.trim.isEmpty ) {
     Seq[Modifier]()
   } else {
 

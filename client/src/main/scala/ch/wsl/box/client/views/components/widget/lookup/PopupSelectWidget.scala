@@ -31,7 +31,7 @@ sealed trait Mode
 case object Edit extends Mode
 case object Search extends Mode
 
-object PopupSelectWidget extends ComponentWidgetFactory  {
+object PopupSelectWidget extends LookupWidgetFactory  {
 
   override def name: String = WidgetsNames.popup
 

@@ -21,7 +21,7 @@ import scalatags.generic.Attr
 import scala.concurrent.duration.DurationInt
 
 
-case class StyleConf(colors:Colors, smallCellsSize:Int, childProps: ChildProperties, requiredFontSize:Int, paddingBlocks: Int)
+case class StyleConf(colors:Colors, smallCellsSize:Int, childProps: ChildProperties, requiredFontSize:Int, paddingBlocks: Int, mobileBreakpoint:Int)
 
 class GlobalStyleFactory extends BoxStyleFactory {
 
@@ -84,7 +84,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     unsafeRoot("h5")(
       font.bold,
       fontSize(14 px),
-      media.maxWidth(600 px)( //disable autozoom
+      media.maxWidth(conf.mobileBreakpoint px)( //disable autozoom
         fontSize(16 px)
       )
     ),
@@ -109,7 +109,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
     unsafeRoot("select")(
       inputDefaultWidth,
-      media.maxWidth(600 px)(
+      media.maxWidth(conf.mobileBreakpoint px)(
         width(100 %%)
       ),
       borderStyle.solid,
@@ -128,7 +128,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
       &.invalid(
         inputInvalid
       ),
-      media.maxWidth(600 px)( //disable autozoom
+      media.maxWidth(conf.mobileBreakpoint px)( //disable autozoom
         height(26 px),
         fontSize(16 px)
       )
@@ -136,7 +136,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
     unsafeRoot("input")(
       inputDefaultWidth,
-      media.maxWidth(600 px)(
+      media.maxWidth(conf.mobileBreakpoint px)(
         width(100 %%)
       ),
       borderStyle.solid,
@@ -158,7 +158,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
       &.invalid(
         inputInvalid
       ),
-      media.maxWidth(600 px)( //disable autozoom
+      media.maxWidth(conf.mobileBreakpoint px)( //disable autozoom
         height(26 px),
         fontSize(16 px)
       )
@@ -205,7 +205,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
       wordWrap.breakWord,
       minHeight(30 px),
       maxHeight(200 px),
-      media.maxWidth(600 px)( //disable autozoom
+      media.maxWidth(conf.mobileBreakpoint px)( //disable autozoom
         fontSize(16 px)
       ),
       transition := "all .1s linear;",
@@ -226,7 +226,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
       clear.both,
       height(50 px),
       padding(10 px, 20 px, 10 px, 20 px),
-      media.minWidth(600 px)(
+      media.minWidth(conf.mobileBreakpoint px)(
         paddingLeft(50 px)
       ),
       lineHeight(29 px),
@@ -288,7 +288,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     ),
     unsafeRoot(".modal-lg") (
       maxWidth(90 %%).important,
-      media.maxWidth(600 px)(
+      media.maxWidth(conf.mobileBreakpoint px)(
         maxWidth(100 %%).important,
       ),
     ),
@@ -307,7 +307,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     ),
 
     unsafeRoot("main")(
-      //        media.minWidth(600 px)(
+      //        media.minWidth(conf.mobileBreakpoint px)(
       //          paddingLeft(50 px),
       //          paddingRight(50 px)
       //        ),
@@ -325,7 +325,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     ),
 
     unsafeRoot("main a") (
-      media.maxWidth(600 px)(
+      media.maxWidth(conf.mobileBreakpoint px)(
         display.inlineBlock,
         margin.vertical(5 px)
       ),
@@ -371,7 +371,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
   override val flexDyn = style(
     display.flex,
     flexDirection.column,
-    media.minWidth(600 px)(
+    media.minWidth(conf.mobileBreakpoint px)(
       flexDirection.row,
     ),
     alignItems.center,
@@ -386,7 +386,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
   override val topTableContainer = style(
     display.flex,
     flexDirection.column,
-    media.minWidth(600 px)(
+    media.minWidth(conf.mobileBreakpoint px)(
       flexDirection.row,
     ),
     justifyContent.spaceBetween,
@@ -412,7 +412,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     width(100 %%),
     transitionDuration(300 millis),
     unsafeExt(_ + ".showSidebar")(
-      media.minWidth(600 px)(
+      media.minWidth(conf.mobileBreakpoint px)(
         width :=! "calc(100% - 250px)",
         transitionDuration(300 millis),
       )
@@ -440,7 +440,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     unsafeChild("ul") (
       marginTop(20 px)
     ),
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       display.none,
     ),
 
@@ -451,7 +451,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
   override val spaceAfter = style(
     display.flex,
     flexDirection.column,
-    media.minWidth(600 px)(
+    media.minWidth(conf.mobileBreakpoint px)(
       flexDirection.row,
     ),
     justifyContent.start,
@@ -465,7 +465,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     justifyContent.spaceBetween,
     alignItems.center,
     alignContent.center,
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       width(90 %%)
     )
   )
@@ -501,7 +501,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
       color(conf.colors.main),
       backgroundColor(ColorUtils.RGB.fromHex(conf.colors.mainColor).withTrasparency(0.4))
     ),
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       fontSize(15 px)
     )
   )
@@ -549,7 +549,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   override val dateTimePicker = style(
     inputDefaultWidth,
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       width(100 %%)
     ),
     textAlign.right,
@@ -573,7 +573,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
       backgroundColor.white,
       unsafeChild("td") (
         border.`0`,
-        media.maxWidth(600 px)(
+        media.maxWidth(conf.mobileBreakpoint px)(
           padding.vertical(5 px)
         )
       )
@@ -586,7 +586,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     verticalAlign.middle.important,
     fontSize(conf.smallCellsSize px),
     unsafeRoot("input") (
-      media.maxWidth(600 px)(
+      media.maxWidth(conf.mobileBreakpoint px)(
         height(22 px),
         fontSize(14 px)
       ),
@@ -649,7 +649,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   override val tableHeader = style(
     fontSize(14 px),
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       fontSize(12 px),
     ),
     font.bold
@@ -688,7 +688,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     paddingTop.`0`,
     paddingBottom.`0`,
     minHeight.`0`,
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       marginBottom(30 px),
       overflowY.auto
     )
@@ -740,13 +740,13 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
       paddingRight(10 px),
       paddingTop(10 px),
       paddingBottom(10 px),
-      media.maxWidth(600 px)(
+      media.maxWidth(conf.mobileBreakpoint px)(
         verticalAlign.textTop
       ),
     ),
     unsafeChild("label") (
       marginBottom.`0`,
-      media.maxWidth(600 px)(
+      media.maxWidth(conf.mobileBreakpoint px)(
         width(100 %%),
         justifyContent.spaceEvenly
       ),
@@ -758,7 +758,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     paddingRight(10 px),
     paddingLeft(10 px),
     minHeight.`0`,
-    media.maxWidth(600 px)( //disable autozoom
+    media.maxWidth(conf.mobileBreakpoint px)( //disable autozoom
       paddingTop(10 px)
     )
   )
@@ -772,7 +772,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
       flexShrink(0)
     ),
     flexDirection.row,
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       flexDirection.column
     ),
   )
@@ -868,7 +868,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   override val fullHeightMax = style(
     height :=! "calc(100vh - 201px)",
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       height :=! "calc(100vh - 110px)",
       //paddingBottom(70 px)
     ),
@@ -877,7 +877,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   override val fullHeightMaxForm = style(
     height :=! "calc(100vh - 229px)",
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       height :=! "calc(100vh - 110px)",
       //paddingBottom(70 px)
     ),
@@ -890,7 +890,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   override val fullHeight = style(
     height :=! "calc(100vh - 105px)",
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       height :=! "calc(100vh - 53px)",
       overflow.auto,
     ),
@@ -1126,7 +1126,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   override val popupButton = style(
     inputDefaultWidth,
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       width(100 %%)
     ),
     borderStyle.solid,
@@ -1169,7 +1169,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   override val filterTableSelect = style(
     border.`0`,
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       height(20 px),
       fontSize(11 px)
     ),
@@ -1201,7 +1201,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
   )
 
   val noMobile = style(
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       display.none
     )
   )
@@ -1214,13 +1214,13 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   val mobileOnly = style(
     display.none,
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       display.block
     )
   )
 
   val mobileFooter = style(
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       unsafeChild("button")(
         (width :=! "calc(100vw - 20px)").important,
         height(35 px).important
@@ -1361,7 +1361,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   val rangeEditor = style(
     inputDefaultWidth,
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       width(100 %%)
     )
   )
@@ -1369,7 +1369,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
   val editor = style(
     inputDefaultWidth,
     maxWidth(100 vw),
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       width(100 %%)
     ),
     float.right,
@@ -1536,7 +1536,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     zIndex(1),
     fontSize(11 px),
     lineHeight(22 px),
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       bottom(100 px)
     )
   )
@@ -1554,7 +1554,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   override val mapTable = style(
     height :=! "calc(100vh - 201px)",
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       height :=! "calc(100vh - 50px)",
     ),
     position.sticky,
@@ -1772,7 +1772,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
     top(5 px),
     left(5 px),
     zIndex(101),
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       display.none
     )
 
@@ -1797,7 +1797,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
   )
 
   val xyButtonOnTable = style(
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       width(100.px)
     )
   )
@@ -1862,11 +1862,21 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
   override val filterDynBar = style(
     display.flex,
     alignItems.center,
-    media.maxWidth(600 px)(
+    media.maxWidth(conf.mobileBreakpoint px)(
       justifyContent.spaceAround
     ),
     alignItems.flexStart
 
+  )
+
+  override val filterDynBarWrapper = style(
+    display.flex,
+    alignItems.baseline,
+  )
+
+  override val filterDynBarButtons = style(
+    noMobile,
+    padding(5 px)
   )
 
   override val filterBlockTitle = style(

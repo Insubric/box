@@ -178,6 +178,6 @@ trait FilterBar extends Logging {
     (filterValue,operator)
   }
 
-  def render(columns:Seq[JSONField],metadata:JSONMetadata,nested:Binding.NestedInterceptor):HTMLElement
+  def render(columns:ReadableProperty[Seq[JSONField]],metadata:JSONMetadata,nested:Binding.NestedInterceptor):HTMLElement
 
 }

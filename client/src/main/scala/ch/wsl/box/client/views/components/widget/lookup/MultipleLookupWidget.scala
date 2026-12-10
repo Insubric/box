@@ -26,7 +26,7 @@ import js.JSConverters._
 import scala.scalajs.js.|
 
 
-object MultipleLookupWidget extends ComponentWidgetFactory  {
+object MultipleLookupWidget extends LookupWidgetFactory  {
 
   import scalacss.ScalatagsCss._
   import io.udash.css.CssView._

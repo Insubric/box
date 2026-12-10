@@ -74,6 +74,7 @@ trait REST{
   def dataList(kind:String,lang:String)(implicit ec:ExecutionContext):Future[Seq[ExportDef]]
   def data(kind:String,name:String,params:Json,lang:String)(implicit ec:ExecutionContext):Future[Seq[Seq[String]]]
 
+  def isPublic(kind:String,entity:String)(implicit ec:ExecutionContext):Future[Option[IsPublic]]
   def tableAccess(table:String, kind:String)(implicit ec:ExecutionContext):Future[TableAccess]
   def rowAccess(table:String, kind:String,query:JSONQuery)(implicit ec:ExecutionContext):Future[Boolean]
 

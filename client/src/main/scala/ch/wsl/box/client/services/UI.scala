@@ -28,6 +28,7 @@ object UI {
   def debug = ui.lift("debug").contains("true")
   def enableAllTables = ui.lift("enableAllTables").contains("true")
   def showEntitiesSidebar = ui.lift("showEntitiesSidebar").contains("true")
+  def exportShowOptions = ui.lift("exportShowOptions").contains("true")
   def menu = ui.lift("menu").toSeq.flatMap{ m =>
     Try {
       parser.parse(m).right.get.as[Seq[MenuEntry]].right.get
@@ -43,6 +44,8 @@ object UI {
     }
 
   }
+
+  def enableGPSOnMapList: Boolean = ui.lift("enableGPSOnMapList").contains("true")
 
 
 }

@@ -4,7 +4,7 @@ import ch.wsl.box.client.services.ClientConf
 import ch.wsl.box.client.styles.Icons
 import ch.wsl.box.client.views.components.widget.InputWidgetFactory.Input
 import ch.wsl.box.client.views.components.widget.{ComponentWidgetFactory, Widget, WidgetParams}
-import ch.wsl.box.model.shared.{EntityKind, Filter, JSONField, JSONID, JSONQuery, JSONQueryFilter, JSONQueryPaging, JSONSort, Sort, WidgetsNames}
+import ch.wsl.box.model.shared.{EntityKind, Filter, JSONField, JSONID, JSONLookup, JSONQuery, JSONQueryFilter, JSONQueryPaging, JSONSort, Sort, WidgetsNames}
 import ch.wsl.box.shared.utils.JSONUtils.EnhancedJson
 import io.circe.Json
 import io.circe.syntax.EncoderOps
@@ -28,6 +28,14 @@ object QueryBuilderWidget extends ComponentWidgetFactory {
 
   override def name: String = WidgetsNames.adminQueryBuilder
 
+  /**
+   * Used to provide the user the human-readable representation of the data, mainly used for lookups
+   *
+   * @param json data as stored in the database
+   * @param ex
+   * @return user readable data
+   */
+  override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex: ExecutionContext): Future[Json] = Future.successful(json.as[JSONQuery].map(_.asString).getOrElse("").asJson)
 
   override def create(params: WidgetParams): Widget = QueryBuilderWidgetImpl(params)
 
@@ -36,14 +44,7 @@ object QueryBuilderWidget extends ComponentWidgetFactory {
     override def field: JSONField = params.field
 
 
-    /**
-     * Used to provide the user the human-readable representation of the data, mainly used for lookups
-     *
-     * @param json data as stored in the database
-     * @param ex
-     * @return user readable data
-     */
-    override def toUserReadableData(json: Json)(implicit ex: ExecutionContext): Future[Json] = Future.successful(json.as[JSONQuery].map(_.asString).getOrElse("").asJson)
+
 
     override protected def show(nested: Binding.NestedInterceptor): JsDom.all.Modifier = edit(nested)
 

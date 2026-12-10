@@ -1,6 +1,8 @@
 package ch.wsl.box.shared.utils
 
-import scribe.{Logging}
+import ch.wsl.box.model.shared.JSONField
+import ch.wsl.box.shared.utils.JSONUtils.EnhancedJson
+import scribe.Logging
 
 import java.time.format.{DateTimeFormatter, DateTimeFormatterBuilder}
 import java.time.temporal.{ChronoField, TemporalAccessor, TemporalField}
@@ -20,6 +22,8 @@ trait DateTimeFormatters[T] extends Logging {
 
 
   def format(dt:T,format:Option[String] = None,locale: Option[Locale] = None):String
+
+  def format(dt:T,f:JSONField, locale: Locale):String = format(dt,f.params.flatMap(_.getOpt("format")),Some(locale))
 
   final def parse(str:String,tz:Option[ZoneOffset] = None):Option[T] = toObject(str,tz)
 

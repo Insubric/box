@@ -8,7 +8,7 @@ import ch.wsl.box.client.viewmodel.BoxDefinition
 import ch.wsl.box.model.shared.admin.FormCreationRequest
 import ch.wsl.box.model.shared.geo.GeoDataRequest
 import ch.wsl.box.model.shared.oidc.UserInfo
-import ch.wsl.box.model.shared.{BoxTranslationsFields, CSVTable, CurrentUser, DataResultTable, EntityKind, ExportDef, Field, GeoJson, GeoTypes, IDs, JSONCount, JSONFieldMap, JSONID, JSONLookup, JSONLookups, JSONLookupsRequest, JSONMetadata, JSONQuery, LoginRequest, NewsEntry, PDFTable, TableAccess, XLSTable}
+import ch.wsl.box.model.shared.{BoxTranslationsFields, CSVTable, CurrentUser, DataResultTable, EntityKind, ExportDef, Field, GeoJson, GeoTypes, IDs, IsPublic, JSONCount, JSONFieldMap, JSONID, JSONLookup, JSONLookups, JSONLookupsRequest, JSONMetadata, JSONQuery, LoginRequest, NewsEntry, PDFTable, TableAccess, XLSTable}
 import io.circe.{Decoder, Encoder, Json}
 import kantan.csv.rfc
 import kantan.csv._
@@ -142,6 +142,9 @@ class RestImpl(httpClient:HttpClient) extends REST with Logging {
   }
 
   def tableAccess(table:String, kind:String)(implicit ec:ExecutionContext) = httpClient.get[TableAccess](Routes.apiV1(s"/access/$kind/$table/table-access"))
+
+  override def isPublic(kind: String, entity: String)(implicit ec: ExecutionContext): Future[Option[IsPublic]] = httpClient.get[Option[IsPublic]](Routes.apiV1(s"/public/is-public/$kind/$entity"))
+
 
   override def rowAccess(table: String, kind: String, query: JSONQuery)(implicit ec: ExecutionContext): Future[Boolean] = httpClient.post[JSONQuery,Boolean](Routes.apiV1(s"/access/$kind/$table/row-access"),query)
 

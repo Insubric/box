@@ -7,7 +7,7 @@ import ch.wsl.box.client.styles.{BootstrapCol, Icons}
 import ch.wsl.box.client.utils.GPS
 import ch.wsl.box.model.shared.GeoJson.{Coordinates, Geometry, Point}
 import ch.wsl.box.client.views.components.widget._
-import ch.wsl.box.model.shared.{GeoJson, JSONField, WidgetsNames}
+import ch.wsl.box.model.shared.{GeoJson, JSONField, JSONLookup, WidgetsNames}
 import ch.wsl.box.shared.utils.JSONUtils.EnhancedJson
 import io.circe._
 import io.circe.generic.auto._
@@ -314,6 +314,13 @@ case class MapPointWidget(params: WidgetParams) extends Widget with HasData with
     )
   }
 
+
+}
+
+object MapPointWidget extends ComponentWidgetFactory {
+  override def name: String = WidgetsNames.mapPoint
+
+
   /**
    * Used to provide the user the human-readable representation of the data, mainly used for lookups
    *
@@ -321,7 +328,7 @@ case class MapPointWidget(params: WidgetParams) extends Widget with HasData with
    * @param ex
    * @return user readable data
    */
-  override def toUserReadableData(json: Json)(implicit ex: ExecutionContext): Future[Json] = Future.successful{
+  override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex: ExecutionContext): Future[Json] = Future.successful{
     json.as[Geometry].toOption match {
       case Some(value) => value match {
         case geometry: GeoJson.SingleGeometry => geometry match {
@@ -333,10 +340,6 @@ case class MapPointWidget(params: WidgetParams) extends Widget with HasData with
       case None => Json.Null
     }
   }
-}
-
-object MapPointWidget extends ComponentWidgetFactory {
-  override def name: String = WidgetsNames.mapPoint
 
   override def create(params: WidgetParams): Widget = MapPointWidget(params)
 

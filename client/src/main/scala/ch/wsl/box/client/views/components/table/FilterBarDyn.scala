@@ -1,15 +1,19 @@
 package ch.wsl.box.client.views.components.table
 
-import ch.wsl.box.client.services.{ClientConf, Labels}
+import ch.wsl.box.client.services.{BrowserConsole, ClientConf, Labels}
 import ch.wsl.box.client.styles.Icons
+import ch.wsl.box.client.views.components.widget.WidgetRegistry
 import ch.wsl.box.client.views.components.{ModalDef, ModalStack}
 import ch.wsl.box.model.shared.{Filter, JSONField, JSONLookups, JSONMetadata, JSONQueryFilter, JSONSort, Sort}
+import ch.wsl.box.shared.utils.JSONUtils
+import ch.wsl.box.shared.utils.JSONUtils.EnhancedJson
 import org.scalajs.dom.{Event, HTMLElement, MutationObserver, MutationObserverInit, Node, document}
 import io.udash._
 import io.udash.bindings.modifiers.Binding
 import io.udash.bootstrap.utils.BootstrapStyles
 
 import java.util.UUID
+import scala.concurrent.Future
 
 
 class FilterBarDyn(val filters:Property[Seq[JSONQueryFilter]],sorts:Property[Seq[JSONSort]], val lookups:ReadableProperty[Seq[JSONLookups]]) extends FilterBar {
@@ -34,7 +38,7 @@ class FilterBarDyn(val filters:Property[Seq[JSONQueryFilter]],sorts:Property[Seq
         div(
           display.flex,alignItems.center,justifyContent.spaceAround,flexDirection.column,height := 200.px,
           Select(sortField,columns.sortBy(_.title).toSeqProperty)(_.title),
-          Select(sortDirection, SeqProperty(Seq(Sort.ASC,Sort.DESC)))(x => x.toUpperCase),
+          Select(sortDirection, SeqProperty(Seq(Sort.ASC,Sort.DESC)))(x => Labels.apply(s"popup.sort.$x")),
         ).render
       }),
       footerFactory = Some(_ => {
@@ -133,7 +137,10 @@ class FilterBarDyn(val filters:Property[Seq[JSONQueryFilter]],sorts:Property[Seq
     )
   }
 
-  override def render(columns: Seq[JSONField], metadata: JSONMetadata,nested:Binding.NestedInterceptor): HTMLElement = {
+  import ch.wsl.box.client.Context.Implicits._
+
+
+  override def render(columns: ReadableProperty[Seq[JSONField]], metadata: JSONMetadata,nested:Binding.NestedInterceptor): HTMLElement = {
 
     div( ClientConf.style.filterDynBar,
       //div(pre(bind(fieldQueries.transform(_.map(x => s"Field: ${x.field.name}, ${x.filterValue} , Sort: ${x.sort} ${x.sortOrder}").mkString("\n"))))),
@@ -141,13 +148,38 @@ class FilterBarDyn(val filters:Property[Seq[JSONQueryFilter]],sorts:Property[Seq
         div(display.flex,alignItems.center,
           div(ClientConf.style.filterBlockTitle,Icons.filter,Labels.filter.title),
           button(Icons.plus,ClientConf.style.boxButton,onclick :+= ((e:Event) => {
-            ModalStack.mainStack.push(filterPopup(columns,None))
+            ModalStack.mainStack.push(filterPopup(columns.get,None))
           }))
         ),
 
         nested(produce(filters)( _.map{ filter =>
-          val name = columns.find(_.name == filter.column ).map(_.title).getOrElse(filter.column)
-          a(ClientConf.style.chipLink,filter.asString(name), onclick :+= ((e:Event) => ModalStack.mainStack.push(filterPopup(columns,Some(filter))))).render
+
+          val label = Property("")
+
+          val field = columns.get.find(_.name == filter.column )
+          val name = field.map(_.title).getOrElse(filter.column)
+          val lookupLabels = lookups.transform(_.filter(_.fieldName == filter.column))
+          println(lookupLabels)
+          val operator = filter.operator.getOrElse("=")
+          val operatorLabel = Labels.all.getOrElse(s"filter.operator.$operator",operator)
+          lookupLabels.listen({ ll =>
+            println(ll)
+            for{
+              v <- filter.value
+              f <- field
+              js <- JSONUtils.toJs(v,f)
+            } yield WidgetRegistry.forField(f).toUserReadableData(js,f,Future.successful(ll.flatMap(_.lookups))).foreach{ l =>
+              BrowserConsole.log(l)
+                label.set(s"$name $operatorLabel ${l.string}")
+              }
+
+          },true)
+
+
+
+
+
+          a(ClientConf.style.chipLink,nested(bind(label)), onclick :+= ((e:Event) => ModalStack.mainStack.push(filterPopup(columns.get,Some(filter))))).render
         }))
       ),
 
@@ -155,12 +187,12 @@ class FilterBarDyn(val filters:Property[Seq[JSONQueryFilter]],sorts:Property[Seq
         div(display.flex,alignItems.center,
           div(Icons.asc,Labels.sort.title,ClientConf.style.filterBlockTitle),
           button(Icons.plus,ClientConf.style.boxButton,onclick :+= ((e:Event) => {
-            ModalStack.mainStack.push(sortPopup(columns))
+            ModalStack.mainStack.push(sortPopup(columns.get))
           }))
         ),
         nested(produce(sorts)( _.map{ sort =>
-          val name = columns.find(_.name == sort.column ).map(_.title).getOrElse(sort.column)
-          a(ClientConf.style.chipLink,sort.asString(name), onclick :+= ((e:Event) => ModalStack.mainStack.push(sortPopup(columns,Some(sort))))).render
+          val name = columns.get.find(_.name == sort.column ).map(_.title).getOrElse(sort.column)
+          a(ClientConf.style.chipLink,sort.asString(name), onclick :+= ((e:Event) => ModalStack.mainStack.push(sortPopup(columns.get,Some(sort))))).render
         }))
       )
 

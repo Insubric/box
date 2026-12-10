@@ -2,7 +2,7 @@ package ch.wsl.box.client.views.components.table
 
 import ch.wsl.box.client.Context.services
 import ch.wsl.box.client.routes.Routes
-import ch.wsl.box.client.services.{ClientConf, Labels, PDF}
+import ch.wsl.box.client.services.{ClientConf, Labels, PDF, UI}
 import ch.wsl.box.model.shared.ExportTableFormat.GeoPackage
 import ch.wsl.box.model.shared.{EntityKind, ExportMode, ExportTableFormat, Filter, GeometryTableFormat, JSONField, JSONFieldTypes, JSONMetadata, JSONQuery, JSONQueryPaging}
 import io.circe.syntax.EncoderOps
@@ -75,7 +75,8 @@ class ExportTableDialog extends Logging {
 
     val fields:Seq[String] = fieldSelectors.filter(_.checked).map(_.value)
 
-    val resolveFK = if(document.getElementById(resolveFKId).asInstanceOf[HTMLInputElement].checked) {
+    val resolveFKchecker = document.getElementById(resolveFKId).asInstanceOf[HTMLInputElement]
+    val resolveFK = if(resolveFKchecker != null && resolveFKchecker.checked) {
       Seq(ExportTableFormat.fkParamName -> ExportMode.RESOLVE_FK)
     } else Seq()
 
@@ -150,17 +151,19 @@ class ExportTableDialog extends Logging {
   def body(params:ExportParams):Element = {
 
 
-
     div(maxWidth := 800.px,padding := 10.px,
       h3(Labels.exports.title +  " - " + params.metadata.label),
       h5(marginTop := 15.px, Labels.exports.format),
       Select(
         exportType.bitransform(_.toString)(ExportTableFormat.fromString), ExportTableFormat.allSupported(params.metadata).map(_.toString).toSeqProperty
       )(Select.defaultLabel).render,
-      h5(marginTop := 15.px,Labels.exports.options),
-      div(
-        div(width := 230.px, padding := 10.px, input(id := resolveFKId, `type` := "checkbox", checked)," " + Labels.exports.fk_resolve)
-      ),
+      if(UI.exportShowOptions) Seq(
+        h5(marginTop := 15.px,Labels.exports.options),
+        div(
+          div(width := 230.px, padding := 10.px, input(id := resolveFKId, `type` := "checkbox", checked)," " + Labels.exports.fk_resolve)
+        ))
+      else Seq[Modifier](),
+      div(clear.both),
       div(float.right,marginTop := 10.px)(
         button(Labels.exports.select_all, onclick :+= {(e:Event) =>
           fieldSelectors.foreach(_.checked = true)
@@ -172,7 +175,7 @@ class ExportTableDialog extends Logging {
       h5(marginTop := 15.px,Labels.exports.select_fields),
       div(clear.both),
       div( display.flex, flexWrap.wrap,
-        params.metadata.nativeFields.filterNot(_.`type` == JSONFieldTypes.GEOMETRY).sortBy(_.title).map{ f =>
+        params.metadata.exportableFields.sortBy(_.title).map{ f =>
           val _checked = params.selectedFields.contains(f)
           div(width := 230.px, padding := 10.px, input(`type` := "checkbox", `class` := fieldSelectionClass, value := f.name, checked.attrIf(_checked))," ",f.title)
         }

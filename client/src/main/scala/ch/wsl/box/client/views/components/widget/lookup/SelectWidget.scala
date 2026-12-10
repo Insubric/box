@@ -20,7 +20,7 @@ import scribe.Logging
 import scala.concurrent.Future
 import scala.concurrent.duration._
 
-object SelectWidgetFactory extends ComponentWidgetFactory  {
+object SelectWidgetFactory extends LookupWidgetFactory  {
   override def name: String = WidgetsNames.select
 
   override def create(params: WidgetParams): Widget = new SelectWidget(params.field, params.prop, params.allData,params.metadata, params.public)

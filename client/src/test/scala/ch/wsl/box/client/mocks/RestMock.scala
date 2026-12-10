@@ -7,7 +7,7 @@ import ch.wsl.box.model.shared.GeoTypes.GeoData
 import ch.wsl.box.model.shared.admin.FormCreationRequest
 import ch.wsl.box.model.shared.geo.GeoDataRequest
 import ch.wsl.box.model.shared.oidc.UserInfo
-import ch.wsl.box.model.shared.{BoxTranslationsFields, CSVTable, Child, CurrentUser, ExportDef, Field, FormActionsMetadata, GeoJson, GeoTypes, IDs, JSONCount, JSONField, JSONFieldMap, JSONFieldTypes, JSONID, JSONKeyValue, JSONLookup, JSONLookups, JSONLookupsRequest, JSONMetadata, JSONQuery, Layout, LayoutBlock, LoginRequest, NewsEntry, PDFTable, SharedLabels, TableAccess, WidgetsNames, XLSTable}
+import ch.wsl.box.model.shared.{BoxTranslationsFields, CSVTable, Child, CurrentUser, ExportDef, Field, FormActionsMetadata, GeoJson, GeoTypes, IDs, IsPublic, JSONCount, JSONField, JSONFieldMap, JSONFieldTypes, JSONID, JSONKeyValue, JSONLookup, JSONLookups, JSONLookupsRequest, JSONMetadata, JSONQuery, Layout, LayoutBlock, LoginRequest, NewsEntry, PDFTable, SharedLabels, TableAccess, WidgetsNames, XLSTable}
 import ch.wsl.box.shared.utils.JSONUtils._
 import io.circe.Json
 import io.circe.syntax._
@@ -204,6 +204,7 @@ class RestMock(values:Values) extends REST with Logging {
     values.tableAccess
   }
 
+  override def isPublic(kind: String, entity: String)(implicit ec: ExecutionContext): Future[Option[IsPublic]] = ???
 
   override def rowAccess(table: String, kind: String, query: JSONQuery)(implicit ec: ExecutionContext): Future[Boolean] = Future.successful(true)
 

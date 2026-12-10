@@ -1,7 +1,7 @@
 package ch.wsl.box.client.views.components.widget.lookup
 
 import ch.wsl.box.client.services.{BrowserConsole, ClientConf, Labels}
-import ch.wsl.box.client.views.components.widget.{HasData, Widget}
+import ch.wsl.box.client.views.components.widget.{ComponentWidgetFactory, HasData, Widget}
 import ch.wsl.box.client.views.helpers.Lookup
 import ch.wsl.box.model.shared.JSONQueryFilter.WHERE
 import ch.wsl.box.model.shared.{JSONField, JSONFieldLookup, JSONFieldLookupData, JSONFieldLookupExtractor, JSONFieldLookupRemote, JSONFieldTypes, JSONLookup, JSONMetadata, JSONQuery}
@@ -18,6 +18,21 @@ import scalatags.JsDom.all.{label => lab, _}
 
 import scala.concurrent.{ExecutionContext, Future}
 
+trait LookupWidgetFactory extends ComponentWidgetFactory {
+  private def extractUserData(data:Seq[JSONLookup])(json:Json) = data.find(_.id == json).map(x => Json.fromString(x.value)).getOrElse(Json.Null)
+
+  /**
+   * Used to provide the user the human-readable representation of the data, mainly used for lookups
+   *
+   * @param json data as stored in the database
+   * @param ex
+   * @return user readable data
+   */
+  override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex: ExecutionContext): Future[Json] =  {
+    lookup.map(extractUserData(_)(json))
+  }
+
+}
 
 trait LookupWidget extends Widget with HasData {
 
@@ -188,14 +203,13 @@ trait LookupWidget extends Widget with HasData {
     }
   }
 
-  private def extractUserData(data:Seq[JSONLookup])(json:Json) = data.find(_.id == json).map(x => Json.fromString(x.value)).getOrElse(Json.Null)
   private def extractDataFromLabel(data:Seq[JSONLookup])(label:String) = {
     logger.debug(s"Searching for $label on $data")
     data.find(_.value == label).map(x => x.id).getOrElse(Json.Null)
   }
 
 
-  protected def fetchLookups(force:Boolean = false)(implicit ec: ExecutionContext):Future[Seq[JSONLookup]] = {
+  override def fetchLookups(force:Boolean = false)(implicit ec: ExecutionContext):Future[Seq[JSONLookup]] = {
     fieldLookup match {
       case r:JSONFieldLookupRemote => {
         r.lookupQuery.flatMap(JSONQuery.fromJson) match {
@@ -222,7 +236,5 @@ trait LookupWidget extends Widget with HasData {
     fetchLookups().map(d => extractDataFromLabel(d)(str))
   }
 
-  override def toUserReadableData(json: Json)(implicit ex:ExecutionContext): Future[Json] = {
-    fetchLookups().map(d => extractUserData(d)(json))
-  }
+
 }

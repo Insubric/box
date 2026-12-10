@@ -497,9 +497,9 @@ case class EntityTablePresenter(model:ModelProperty[EntityTableModel], onSelect:
 
     def lookupReq(csv:Seq[Row]) = model.subProp(_.metadata).get match {
       case Some(m) => {
-        val fields = m.tableLookupFields.map(_.name)
-        if (fields.length > 0)
-          services.rest.lookups(model.get.kind, services.clientSession.lang(), model.get.name, JSONLookupsRequest(fields, qOrig), model.get.public)
+        val fields = model.subProp(_.selectedColumns).get.filter(_.lookup.isDefined).map(_.name)
+        if (fields.nonEmpty)
+          services.rest.lookups(model.get.kind, services.clientSession.lang(), model.get.name, JSONLookupsRequest(fields, m.query.getOrElse(JSONQuery.limit(10000))), model.get.public)
         else
           Future.successful(Seq())
 
@@ -512,7 +512,7 @@ case class EntityTablePresenter(model:ModelProperty[EntityTableModel], onSelect:
     val r = for {
       csv <- csvRequest
       ids <- idsRequest
-      lookups <- if(model.subProp(_.lookups).get.isEmpty) lookupReq(csv) else Future.successful( model.subProp(_.lookups).get)
+      lookups <-  lookupReq(csv)
     } yield {
       if(currentCount == reloadCount) {
         model.subProp(_.lookups).set(lookups)
@@ -924,7 +924,7 @@ case class EntityTableView(model:ModelProperty[EntityTableModel], presenter:Enti
             headerFactory = Some(nested => {
               frag(
                 tr(
-                  if(!Device.isMobile) {
+                  if(!Device.isMobile && filterStyleAll) {
                     th(ClientConf.style.smallCells, verticalAlign.middle, colspan := 2)(
                       mainActions(metadata, nested)
                     )
@@ -947,7 +947,7 @@ case class EntityTableView(model:ModelProperty[EntityTableModel], presenter:Enti
                   }
                 ),
                 if(filterStyleAll) {
-                  new FilterEveryField(model.subProp(_.fieldFilter),model.subProp(_.lookups)).render(columns,metadata,nested)
+                  new FilterEveryField(model.subProp(_.fieldFilter),model.subProp(_.lookups)).render(model.subProp(_.selectedColumns),metadata,nested)
                 } else frag(),
               ).render
             }),
@@ -1042,7 +1042,7 @@ case class EntityTableView(model:ModelProperty[EntityTableModel], presenter:Enti
         headerFactory = Some(_ => div(Labels.table.column_selection).render),
         bodyFactory = Some { nested =>
           div(
-            metadata.nativeFields.sortBy(_.title).filterNot(_.`type` == JSONFieldTypes.GEOMETRY).map{ c =>
+            metadata.selectableFields.sortBy(_.title).map{ c =>
               div(
                 Checkbox(localModel.bitransform(_.contains(c)){
                   case true => localModel.get ++ Seq(c)
@@ -1137,7 +1137,14 @@ case class EntityTableView(model:ModelProperty[EntityTableModel], presenter:Enti
 
       ),
       if(filterStyleDyn) {
-        new FilterBarDyn(model.subProp(_.fieldFilter),model.subProp(_.fieldSort),model.subProp(_.lookups)).render(metadata.fields,metadata,nested)
+        div(ClientConf.style.filterDynBarWrapper,
+          div(ClientConf.style.filterDynBarButtons,
+            mainActions(metadata, nested)
+          ),
+          div(flexGrow := 1,
+            new FilterBarDyn(model.subProp(_.fieldFilter),model.subProp(_.fieldSort),model.subProp(_.lookups)).render(model.subProp(_.selectedColumns),metadata,nested)
+          )
+        )
       } else frag(),
     )
   }
