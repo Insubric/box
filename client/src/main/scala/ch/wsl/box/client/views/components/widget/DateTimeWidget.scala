@@ -11,8 +11,8 @@ import io.circe._
 import io.circe.syntax._
 import ch.wsl.box.client.services.{BrowserConsole, ClientConf}
 import ch.wsl.box.client.styles.BootstrapCol
-import ch.wsl.box.model.shared.{JSONField, JSONFieldTypes, WidgetsNames}
-import ch.wsl.box.shared.utils.DateTimeFormatters
+import ch.wsl.box.model.shared.{JSONField, JSONFieldTypes, JSONLookup, WidgetsNames}
+import ch.wsl.box.shared.utils.{DateTimeFormatters, JSONUtils}
 import io.udash.bindings.modifiers.Binding
 import io.udash.properties.single.Property
 import org.scalajs.dom.raw.HTMLInputElement
@@ -67,7 +67,6 @@ trait DateTimeWidget[T] extends Widget with HasData with Logging{
    dateTimeFormatters.parse(str).map(x => dateTimeFormatters.format(x).asJson).getOrElse(Json.Null)
   }
 
-  val format = DateTimeWidget.format(field)
   val formatFlatpicker = field.params.flatMap(_.getOpt("formatFlatpicker"))
 
   val defaultFrom = field.params.flatMap(_.getOpt("defaultFrom"))
@@ -91,15 +90,7 @@ trait DateTimeWidget[T] extends Widget with HasData with Logging{
 
   val formatted:ReadableProperty[String] = data.transform{ js =>
 
-    val locale = Context.services.clientSession.lang() match {
-      case "it" => java.util.Locale.ITALIAN
-      case "de" => java.util.Locale.GERMAN
-      case "fr" => java.util.Locale.FRENCH
-      case _ => java.util.Locale.ENGLISH
-    }
-
-
-    dateTimeFormatters.parse(js.string).map(v => dateTimeFormatters.format(v,format,Some(locale)) ).getOrElse("")
+    dateTimeFormatters.parse(js.string).map(v => dateTimeFormatters.format(v,field,DateTimeWidget.locale) ).getOrElse("")
   }
 
   private def tzFromCurrent():Option[ZoneOffset] = {
@@ -317,9 +308,24 @@ trait DateTimeWidget[T] extends Widget with HasData with Logging{
 }
 
 
-object DateTimeWidget {
+object DateTimeWidget extends Logging {
 
-  def format(f:JSONField) = f.params.flatMap(_.getOpt("format"))
+  def locale = Context.services.clientSession.lang() match {
+    case "it" => java.util.Locale.ITALIAN
+    case "de" => java.util.Locale.GERMAN
+    case "fr" => java.util.Locale.FRENCH
+    case _ => java.util.Locale.ENGLISH
+  }
+
+  def toLabel[T](json:Json,field:JSONField, formatter: => DateTimeFormatters[T])(implicit d:Decoder[T]) = Future.successful{
+    json.as[T] match {
+      case Left(value) => {
+        logger.warn(value.getMessage())
+        json
+      }
+      case Right(value) => Json.fromString(formatter.format(value,field,locale))
+    }
+  }
 
   case class Date(id: ReadableProperty[Option[String]], field: JSONField, data: Property[Json], allData: ReadableProperty[Json], range:Boolean = false) extends DateTimeWidget[LocalDate] {
     override val fieldType = FieldTypes.Date
@@ -331,6 +337,7 @@ object DateTimeWidget {
   object Date extends ComponentWidgetFactory {
     override def name: String = WidgetsNames.datepicker
     override def create(params: WidgetParams): Widget = Date(params.id,params.field,params.prop,params.allData)
+    override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex: ExecutionContext): Future[Json] = toLabel(json,field,DateTimeFormatters.date)
   }
 
 
@@ -345,6 +352,8 @@ object DateTimeWidget {
   object DateTimeTZ extends ComponentWidgetFactory {
     override def name: String = WidgetsNames.datetimetzPicker
     override def create(params: WidgetParams): Widget = DateTimeTZ(params.id,params.field,params.prop,params.allData)
+
+    override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex: ExecutionContext): Future[Json] = toLabel(json,field,DateTimeFormatters.timestamptz)
   }
 
 
@@ -358,12 +367,16 @@ object DateTimeWidget {
   object DateTime extends ComponentWidgetFactory {
     override def name: String = WidgetsNames.datetimePicker
     override def create(params: WidgetParams): Widget = DateTime(params.id,params.field,params.prop,params.allData)
+
+    override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex: ExecutionContext): Future[Json] = toLabel(json,field,DateTimeFormatters.timestamp)
   }
 
 
   object Time extends ComponentWidgetFactory {
     override def name: String = WidgetsNames.timepicker
     override def create(params: WidgetParams): Widget = Time(params.id,params.field,params.prop,params.allData)
+
+    override def toUserReadableData(json: Json, field: JSONField, lookup: Future[Seq[JSONLookup]])(implicit ex: ExecutionContext): Future[Json] = toLabel(json,field,DateTimeFormatters.time)
   }
 
   case class Time(id: ReadableProperty[Option[String]], field: JSONField, data: Property[Json], allData: ReadableProperty[Json], range:Boolean = false) extends DateTimeWidget[LocalTime] {

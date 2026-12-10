@@ -68,15 +68,15 @@ object TableFieldsRenderer extends Logging{
         p(ClientConf.style.preformatted,cell)
       }
       case (None,Some(WidgetsNames.datepicker)) => {
-        val date = DateTimeFormatters.date.parse(value).map(x => DateTimeFormatters.date.format(x,DateTimeWidget.format(field))).getOrElse(value)
+        val date = DateTimeFormatters.date.parse(value).map(x => DateTimeFormatters.date.format(x,field,DateTimeWidget.locale)).getOrElse(value)
         p(date)
       }
       case (None,Some(WidgetsNames.datetimePicker)) => {
-        val date = DateTimeFormatters.timestamp.parse(value).map(x => DateTimeFormatters.timestamp.format(x,DateTimeWidget.format(field))).getOrElse(value)
+        val date = DateTimeFormatters.timestamp.parse(value).map(x => DateTimeFormatters.timestamp.format(x,field,DateTimeWidget.locale)).getOrElse(value)
         p(date)
       }
       case (None,Some(WidgetsNames.datetimetzPicker)) => {
-        val date = DateTimeFormatters.timestamptz.parse(value).map(x => DateTimeFormatters.timestamptz.format(x,DateTimeWidget.format(field))).getOrElse(value)
+        val date = DateTimeFormatters.timestamptz.parse(value).map(x => DateTimeFormatters.timestamptz.format(x,field,DateTimeWidget.locale)).getOrElse(value)
         p(date)
       }
       case (None,_) => p(ClientConf.style.preformatted,value)
