@@ -924,10 +924,12 @@ case class EntityTableView(model:ModelProperty[EntityTableModel], presenter:Enti
             headerFactory = Some(nested => {
               frag(
                 tr(
-                  if(!Device.isMobile && filterStyleAll) {
-                    th(ClientConf.style.smallCells, verticalAlign.middle, colspan := 2)(
-                      mainActions(metadata, nested)
-                    )
+                  if(!Device.isMobile) {
+                    if(filterStyleAll) {
+                      th(ClientConf.style.smallCells, verticalAlign.middle, colspan := 2)(
+                        mainActions(metadata, nested)
+                      )
+                    } else th(colspan := 2)
                   } else th(),
                   columns.filterNot(_.`type` == JSONFieldTypes.GEOMETRY).map { field =>
 
