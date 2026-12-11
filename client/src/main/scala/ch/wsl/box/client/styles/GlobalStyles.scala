@@ -1871,7 +1871,7 @@ class GlobalStyles(settings:Settings,conf:StyleConf,font:BoxFont ) extends Style
 
   override val filterDynBarWrapper = style(
     display.flex,
-    alignItems.baseline,
+    alignItems.center,
   )
 
   override val filterDynBarButtons = style(

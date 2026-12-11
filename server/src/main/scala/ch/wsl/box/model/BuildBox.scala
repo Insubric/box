@@ -13,6 +13,7 @@ import ch.wsl.box.services.config.ConfigFileImpl
 import scala.concurrent.Await
 import scala.concurrent.duration._
 import scala.concurrent.ExecutionContext.Implicits.global
+import scala.util.Random
 
 
 object BuildBox {
@@ -527,10 +528,24 @@ ALTER TABLE ONLY #${boxSchema}.function_field
       Registry.boxSchemaOnly(services.config.boxSchemaName)
 
       _install(services.connection, services.config.boxSchemaName)
+      generateServerSecret(services.connection, services.config.boxSchemaName)
       Migrate.all(services)
       println("Box schema ready")
     }
 
+  }
+
+  def generateServerSecret(connection: Connection, boxSchema: String) = {
+    val secret = Iterator.continually(Random.nextPrintableChar()).filter(_.isLetter).take(1024).mkString
+    val q = for {
+      affected_row <-
+        sqlu"""
+
+               insert into #$boxSchema.conf (key,value) values ('server-secret',$secret) on conflict do nothing;
+      """
+    } yield affected_row
+    val installShowError = connection.dbConnection.run(q.transactionally).recover { case t: Throwable => t.printStackTrace() }
+    Await.result(installShowError, 30 seconds)
   }
 
 
