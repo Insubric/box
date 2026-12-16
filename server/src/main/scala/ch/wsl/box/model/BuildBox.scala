@@ -430,7 +430,7 @@ ALTER TABLE ONLY #${boxSchema}.function_field
       _ <- BoxConf.BoxConfTable ++= Seq(
         BoxConf.BoxConf_row(key = "host", value = Some("0.0.0.0")),
         BoxConf.BoxConf_row(key = "port", value = Some("8080")),
-        BoxConf.BoxConf_row(key = "server-secret", value = Some(scala.util.Random.alphanumeric.take(256).mkString)),
+        //BoxConf.BoxConf_row(key = "server-secret", value = Some(scala.util.Random.alphanumeric.take(256).mkString)),
         BoxConf.BoxConf_row(key = "cookie.name", value = Some("_boxsession_myapp")),
         BoxConf.BoxConf_row(key = "langs", value = Some("en")),
         BoxConf.BoxConf_row(key = "pks.edit", value = Some("false")),
@@ -528,8 +528,8 @@ ALTER TABLE ONLY #${boxSchema}.function_field
       Registry.boxSchemaOnly(services.config.boxSchemaName)
 
       _install(services.connection, services.config.boxSchemaName)
-      generateServerSecret(services.connection, services.config.boxSchemaName)
       Migrate.all(services)
+      generateServerSecret(services.connection, services.config.boxSchemaName)
       println("Box schema ready")
     }
 
