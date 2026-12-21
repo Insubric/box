@@ -175,12 +175,12 @@ object EditableTable extends ChildRendererFactory {
       Layout.fromFields(fields(metadata))
     }
 
-    def colHeader(field:JSONField):ReadableProperty[String] = {
+    def colHeader(field:JSONField,edit:Boolean):ReadableProperty[String] = {
 
         val name = field.widget match {
           case Some(WidgetsNames.html) => ""
           case _ => MustacheUtils.render(field.label.getOrElse(field.name),widgetParam.allData.get) + {
-            if(!field.nullable) " "+Labels.form.required else ""
+            if(!field.nullable && edit && !field.readOnly) " "+Labels.form.required else ""
           }
         }
 
@@ -230,7 +230,7 @@ object EditableTable extends ChildRendererFactory {
 
       (
         tit,
-        f.map(colHeader).map(_.get),
+        f.map(f => colHeader(f,edit= false)).map(_.get), // for export edit is false
         widgets.map(_.map(_._2.json().get).toSeq).toSeq
       )
     }
@@ -273,7 +273,7 @@ object EditableTable extends ChildRendererFactory {
       import js.JSConverters._
       import ch.wsl.box.client.Context.Implicits._
 
-      val (tit, header, rows) = currentTable(metadata)
+      val (tit, header, rows) = currentTable(metadata) // by definition an export is not db editablwe
       val workbook = ch.wsl.typings.xlsxJsStyle.mod.utils.book_new()
       val head =  Seq(header.map{ h =>
         io.circe.scalajs.convertJsonToJs(Map(
@@ -475,7 +475,7 @@ object EditableTable extends ChildRendererFactory {
               val tab = table(id := tableId, tableStyle.table,
                 thead(
                   for (field <- f) yield {
-                    val name = colHeader(field)
+                    val name = colHeader(field,write)
                     showIfCondition(field, nested) {
                       th(nested(bind(name)), tableStyle.th, colWidth)
                     }
